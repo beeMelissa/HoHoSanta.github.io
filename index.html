@@ -1,1 +1,104 @@
-<link rel="stylesheet" href="style.css">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Santa's Workshop Code Debugger</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>🎅 Santa's Workshop Debugger</h1>
+      <p>Fix Santa's code and enter the raffle!</p>
+    </div>
+    <button onclick="openCertModal()" style="background: #2dc653; color: white; padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
+      🏆 View Certificate & Raffle
+    </button>
+  </header>
+
+  <!-- Certificate & Raffle Modal Popup -->
+  <div id="certModal" class="modal-backdrop open">
+    <div class="modal-card">
+      <button class="close-modal" onclick="closeCertModal()" aria-label="Close modal">&times;</button>
+      
+      <!-- Certificate Frame -->
+      <div id="certificateFrame" class="certificate-frame">
+        <h2>🎄 Certificate of Completion 🎄</h2>
+        <p class="certificate-subtitle">Santa's Workshop Code Debugger</p>
+        
+        <p style="font-size: 1rem; color: #374151; margin-bottom: 8px;">
+          This certifies that the player has successfully identified and fixed all bugs in Santa's code!
+        </p>
+
+        <div class="cert-stats-box">
+          <p>🏆 <strong>Final Status:</strong> Master Elf Developer</p>
+          <p>⭐ <strong>Score:</strong> 100 / 100 PTS</p>
+          <p>📅 <strong>Date Completed:</strong> December 2026</p>
+        </div>
+
+        <div class="signature-area">
+          <div>
+            <p style="text-decoration: underline;">Santa Claus</p>
+            <p style="font-size: 0.75rem; font-weight: normal;">Head of Workshop</p>
+          </div>
+          <div>
+            <p style="text-decoration: underline;">Bernard</p>
+            <p style="font-size: 0.75rem; font-weight: normal;">Lead Tech Elf</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raffle Form Section (Google Sheets Integration) -->
+      <div class="raffle-section" style="margin-top: 20px; padding-top: 15px; border-top: 2px dashed #d1d5db; text-align: left;">
+        <h3 style="color: #990000; font-size: 1.15rem; margin-bottom: 6px;">🎁 Enter Santa's Workshop Raffle</h3>
+        <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 12px;">
+          Submit your name and Student ID below to automatically enter your score into the class raffle spreadsheet!
+        </p>
+
+        <form action="https://api.sheetmonkey.io/form/F4LmT8Yo3jEADzEAk2cBC" method="POST" id="raffleForm">
+          <div style="margin-bottom: 10px;">
+            <label for="studentName" style="display: block; font-size: 0.85rem; font-weight: bold; color: #374151;">Full Name:</label>
+            <input type="text" id="studentName" name="Name" required placeholder="e.g. Santa Claus" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; margin-top: 4px;">
+          </div>
+
+          <div style="margin-bottom: 12px;">
+            <label for="studentId" style="display: block; font-size: 0.85rem; font-weight: bold; color: #374151;">Student ID:</label>
+            <input type="text" id="studentId" name="StudentID" required placeholder="e.g. 123456" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; margin-top: 4px;">
+          </div>
+
+          <button type="submit" style="background: #2dc653; color: white; font-weight: bold; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; width: 100%;">
+            Submit Entry to Spreadsheet
+          </button>
+        </form>
+      </div>
+
+      <!-- Modal Action Buttons -->
+      <div class="modal-actions" style="margin-top: 16px; display: flex; gap: 10px;">
+        <button class="btn-print" onclick="window.print()">🖨️ Print Certificate</button>
+        <button onclick="closeCertModal()" style="background: #4b5563; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">
+          🎮 Back to Game
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript to handle showing and hiding the modal -->
+  <script>
+    function openCertModal() {
+      document.getElementById('certModal').classList.add('open');
+    }
+
+    function closeCertModal() {
+      document.getElementById('certModal').classList.remove('open');
+    }
+
+    document.getElementById('certModal').addEventListener('click', function(event) {
+      if (event.target === this) {
+        closeCertModal();
+      }
+    });
+  </script>
+</body>
+</html>
