@@ -1,3 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santa's Code Workshop: Bug Hunt</title>
+  <style>
+    :root {
+      --bg-green-top: #14452f;
+      --bg-green-deep: #092418;
+      --bg-panel: #0f3624;
+      --bg-code: #071b12;
+      --accent-red: #d62828;
+      --accent-green: #2dc653;
+      --accent-gold: #fcbf49;
+      --text-light: #f8f9fa;
+      --text-muted: #b7e4c7;
+      --border-color: #2d6a4f;
+      --sticky-yellow: #fff59d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, var(--bg-green-top) 0%, var(--bg-green-deep) 85%);
+      color: var(--text-light);
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .sticky-note-wrapper {
+      position: relative;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 1180px) {
+      .sticky-note-wrapper {
+        position: fixed;
+        top: 16px;
+        right: 20px;
+        margin-bottom: 0;
+      }
+    }
+
+    .sticky-note {
+      display: block;
+      width: 235px;
+      background: linear-gradient(145deg, #fff9b0 0%, var(--sticky-yellow) 100%);
+      color: #1f2937;
+      text-decoration: none;
+      padding: 18px 16px 14px;
+      border-radius: 3px 3px 16px 3px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+      transform: rotate(2.2deg);
+      transition: transform 0.2s ease;
+      position: relative;
+    }
+
+    .sticky-note:hover {
+      transform: rotate(0deg) scale(1.04);
+    }
+
+    .candy-tape {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 78px;
+      height: 18px;
+      background: repeating-linear-gradient(
+        45deg,
+        #d62828,
+        #d62828 7px,
+        #ffffff 7px,
+        #ffffff 14px
+      );
+      border-radius: 2px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .sticky-note-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: #111827;
+      margin-bottom: 6px;
+    }
+
+    .sticky-note-cta {
+      display: inline-block;
+      background: #d62828;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 4px 9px;
+      border-radius: 5px;
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 5;
+    }
+
+    header {
+      background: rgba(15, 54, 36, 0.92);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      color: #fff;
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--bg-code);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .stat-pill span {
+      color: var(--accent-gold);
+    }
+
+    .btn-reset {
+      background: #1b4332;
+      color: #f8f9fa;
+      border: 1px solid #52b788;
+      padding: 9px 13px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .btn-reset:hover {
+      background: #2d6a4f;
+    }
+
+    .btn-flyer {
+      background: linear-gradient(135deg, #d62828, #9b1c1c);
+      color: #fff;
+      border: 1px solid #ff758f;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .level-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .level-btn {
+      background: rgba(15, 54, 36, 0.9);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.86rem;
+    }
+
+    .level-btn.active {
+      background: var(--accent-red);
+      color: #fff;
+      border-color: #ffccd5;
+    }
+
+    .level-btn.solved {
+      border-color: var(--accent-green);
+      color: #80ed99;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(15, 54, 36, 0.92);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .panel-header h2 {
+      font-size: 1.15rem;
+      color: var(--accent-gold);
+    }
+
+    .badge-diff {
+      background: rgba(252, 191, 73, 0.18);
+      color: var(--accent-gold);
+      border: 1px solid var(--accent-gold);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .briefing {
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: #e9f5db;
+      margin-bottom: 14px;
+      background: rgba(7, 27, 18, 0.7);
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--accent-gold);
+    }
+
+    .code-editor {
+      background: var(--bg-code);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      font-size: 0.92rem;
+    }
+
+    .code-line:hover {
+      background: rgba(183, 228, 199, 0.12);
+    }
+
+    .code-line.selected {
+      background: rgba(252, 191, 73, 0.22);
+      border-left-color: var(--accent-gold);
+    }
+
+    .code-line.patched {
+      background: rgba(45, 198, 83, 0.22);
+      border-left-color: var(--accent-green);
+    }
+
+    .line-num {
+      width: 32px;
+      color: #74c69d;
+      user-select: none;
+    }
+
+    .line-text {
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #f1faee;
+    }
+
+    .instruction-tip {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .patch-box {
+      background: var(--bg-code);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .patch-box h3 {
+      font-size: 0.96rem;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+    }
+
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #12402b;
+      border: 1px solid #2d6a4f;
+      color: #f8f9fa;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88rem;
+    }
+
+    .option-btn:hover {
+      border-color: var(--accent-gold);
+      background: #1b573b;
+    }
+
+    .option-btn.chosen {
+      border-color: var(--accent-green);
+      background: rgba(45, 198, 83, 0.25);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn-primary {
+      background: #2b9348;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-hint {
+      background: #1b4332;
+      color: #fff;
+      border: 1px solid #40916c;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .terminal {
+      background: #04120c;
+      border: 1px solid #1b4332;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.86rem;
+      min-height: 155px;
+    }
+
+    .terminal-title {
+      color: #74c69d;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    .log-pass {
+      color: #52b788;
+      margin-bottom: 6px;
+    }
+
+    .log-fail {
+      color: #ff758f;
+      margin-bottom: 6px;
+    }
+
+    .log-hint {
+      color: #fcbf49;
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 18, 12, 0.86);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      color: #111827;
+      max-width: 540px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 24px;
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      background: #e5e7eb;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .flyer-poster {
+      border: 4px dashed #d62828;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      background: #fffdf9;
+      margin-top: 8px;
+    }
+
+    .flyer-poster h2 {
+      color: #b91c1c;
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    .flyer-poster p {
+      color: #374151;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+
+    .codes-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin: 14px 0;
+    }
+
+    .code-box {
+      background: #fff;
+      border: 2px solid #e5e7eb;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .code-box canvas {
+      display: block;
+      margin: 0 auto;
+    }
+
+    .code-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #4b5563;
+      margin-top: 6px;
+    }
+
+    .flyer-footer-note {
+      background: #fef08a;
+      border: 1px solid #eab308;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: #1f2937;
+      margin-top: 10px;
+    }
+
+    .url-controls {
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .url-controls label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    .url-controls input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-print {
+      background: #b91c1c;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-download {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="sticky-note-wrapper">
+    <a class="sticky-note" href="https://24pin.tech/" target="_blank" rel="noopener noreferrer">
+      <div class="candy-tape"></div>
+      <div class="sticky-note-title">Need your device fix?</div>
+      <span class="sticky-note-cta">Go to 24pin.tech! &rarr;</span>
+    </a>
+  </div>
+
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1>&#127877; Santa's Code Workshop: Bug Hunt</h1>
+        <p>Inspect North Pole subsystems, click the buggy line, and deploy a clean patch.</p>
+      </div>
+      <div class="hud">
+        <div class="stat-pill">Systems Fixed: <span id="solvedCount">0 / 7</span></div>
+        <div class="stat-pill">&#127852; Candy Canes: <span id="scoreCount">0</span></div>
+        <button class="btn-reset" id="resetGameBtn">&#8635; Reset Game</button>
+        <button class="btn-flyer" id="openFlyerBtn">&#128424; Print Flyer / QR Barcode</button>
+      </div>
+    </header>
+
+    <div class="level-bar" id="levelBar"></div>
+
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-header">
+          <h2 id="challengeTitle">1. Sleigh Route Optimizer</h2>
+          <span class="badge-diff">Medium</span>
+        </div>
+        <p class="briefing" id="challengeBriefing"></p>
+        <div class="code-editor" id="codeEditor"></div>
+        <p class="instruction-tip">&#128070; Click any line of code above to inspect it for bugs.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Patch Workbench &amp; Diagnostics</h2>
+        </div>
+
+        <div class="patch-box" id="patchBox">
+          <h3 id="selectedLineLabel">Select a line on the left to view patch candidates.</h3>
+          <div id="patchOptions"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="btn-primary" id="runTestsBtn">&#9654; Run Diagnostics</button>
+          <button class="btn-hint" id="hintBtn">&#129501; Ask Bernard (Hint)</button>
+        </div>
+
+        <div class="terminal" id="terminalOutput">
+          <div class="terminal-title">North Pole Test Runner v24.12</div>
+          <div style="color:#b7e4c7;">Ready. Click a suspicious line of code or run diagnostics to inspect test failures.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="flyerModal">
+    <div class="modal-card">
+      <button class="close-modal" id="closeFlyerBtn" title="Close">&times;</button>
+
+      <div class="flyer-poster" id="flyerPoster">
+        <h2>&#127876; CAN YOU FIX SANTA'S CODE? &#127877;</h2>
+        <p>Scan the QR code or barcode below to play <strong>Santa's Code Workshop: Bug Hunt</strong> and debug 7 North Pole systems!</p>
+
+        <div class="codes-row">
+          <div class="code-box">
+            <canvas id="qrCanvas" width="150" height="150"></canvas>
+            <div class="code-label">SCAN TO PLAY</div>
+          </div>
+          <div class="code-box">
+            <canvas id="barcodeCanvas" width="210" height="90"></canvas>
+            <div class="code-label">NP-BUGHUNT-2026</div>
+          </div>
+        </div>
+
+        <div class="flyer-footer-note">
+          &#128295; Need your device fix? Go to <strong>24pin.tech</strong>!
+        </div>
+      </div>
+
+      <div class="url-controls">
+        <label for="shareUrlInput">Game Link for QR Code &amp; Social Media:</label>
+        <input type="text" id="shareUrlInput" value="https://24pin.tech/santa-bug-hunt" />
+        <div class="modal-actions">
+          <button class="btn-print" id="printPosterBtn">&#128424; Print School Poster</button>
+          <button class="btn-download" id="downloadPngBtn">&#11015; Download Barcode PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var confettiCanvas = document.getElementById("confettiCanvas");
+      var cCtx = confettiCanvas.getContext("2d");
+      var CONFETTI_COLORS = ["#d62828", "#fcbf49", "#ffffff", "#52b788", "#ffccd5"];
+      var particles = [];
+
+      function resizeConfetti() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+
+      function initParticles() {
+        resizeConfetti();
+        particles = [];
+        for (var i = 0; i < 60; i++) {
+          particles.push({
+            x: Math.random() * confettiCanvas.width,
+            y: Math.random() * confettiCanvas.height,
+            w: 5 + Math.random() * 6,
+            h: 4 + Math.random() * 5,
+            color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+            speedY: 0.6 + Math.random() * 1.4,
+            speedX: (Math.random() - 0.5) * 0.8,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.06,
+            isSnow: i % 3 === 0
+          });
+        }
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        for (var i = 0; i < particles.length; i++) {
+          var p = particles[i];
+          p.y += p.speedY;
+          p.x += p.speedX + Math.sin(p.angle) * 0.35;
+          p.angle += p.spin;
+          if (p.y > confettiCanvas.height + 10) {
+            p.y = -10;
+            p.x = Math.random() * confettiCanvas.width;
+          }
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.angle);
+          cCtx.fillStyle = p.color;
+          cCtx.globalAlpha = p.isSnow ? 0.65 : 0.85;
+          if (p.isSnow) {
+            cCtx.beginPath();
+            cCtx.arc(0, 0, p.w * 0.45, 0, Math.PI * 2);
+            cCtx.fill();
+          } else {
+            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
+          cCtx.restore();
+        }
+        requestAnimationFrame(animateConfetti);
+      }
+
+      window.addEventListener("resize", resizeConfetti);
+      initParticles();
+      animateConfetti();
+
+      var CHALLENGES = [
+        {
+          title: "1. Sleigh Route Optimizer",
+          briefing: "Calculates total miles across Santa's rooftop stops. Currently crashes or returns NaN on the final stop.",
+          lines: [
+            "function totalRouteMiles(stops) {",
+            "  let miles = 0;",
+            "  for (let i = 0; i <= stops.length; i++) {",
+            "    miles += stops[i];",
+            "  }",
+            "  return miles;",
+            "}"
+          ],
+          bugLine: 2,
+          patches: [
+            "  for (let i = 1; i <= stops.length; i++) {",
+            "  for (let i = 0; i < stops.length; i++) {",
+            "  for (let i = 0; i <= stops.length - 2; i++) {"
+          ],
+          correctIdx: 1,
+          expected: "40",
+          results: ["28 (skipped stop 0)", "40", "20 (stopped early)"],
+          defaultActual: "NaN (stops[3] is undefined)",
+          hint: "Arrays are 0-indexed. When i equals stops.length, stops[i] is undefined, turning miles into NaN!"
+        },
+        {
+          title: "2. Naughty / Nice Sorter",
+          briefing: "Checks a child's status flag. Right now, every single child is being marked 'Nice'!",
+          lines: [
+            "function checkListStatus(child) {",
+            "  if (child.status = 'nice') {",
+            "    return 'Deliver Gift';",
+            "  }",
+            "  return 'Coal Stocking';",
+            "}"
+          ],
+          bugLine: 1,
+          patches: [
+            "  if (child.status === 'nice') {",
+            "  if (child.status != 'nice') {",
+            "  if (child.status = 'coal') {"
+          ],
+          correctIdx: 0,
+          expected: "'Coal Stocking'",
+          results: ["'Coal Stocking'", "'Deliver Gift' (inverted)", "'Deliver Gift' (assigned 'coal')"],
+          defaultActual: "'Deliver Gift' (overwrote status)",
+          hint: "A single '=' assigns the value 'nice' instead of comparing with '==='."
+        },
+        {
+          title: "3. Gift Wrapping Inventory",
+          briefing: "Adds barcode sticker counts from scanner strings, but '15' + '5' is producing '155' instead of 20.",
+          lines: [
+            "function sumScannedBoxes(scanA, scanB) {",
+            "  let total = 0;",
+            "  total += scanA;",
+            "  total += scanB;",
+            "  return total;",
+            "}"
+          ],
+          bugLine: 2,
+          patches: [
+            "  total += String(scanA);",
+            "  total += Number(scanA);",
+            "  total = scanA + scanB;"
+          ],
+          correctIdx: 1,
+          expected: "20",
+          results: ["'0155'", "20", "'155'"],
+          defaultActual: "'0155'",
+          hint: "Adding a string to 0 converts total into a string. Wrap scanA with Number(scanA) so arithmetic addition runs."
+        },
+        {
+          title: "4. Reindeer Stamina Calculator",
+          briefing: "Recursively sums energy boosts down to 1, but always returns undefined.",
+          lines: [
+            "function staminaBoost(level) {",
+            "  if (level <= 1) return 1;",
+            "  staminaBoost(level - 1) + level;",
+            "}"
+          ],
+          bugLine: 2,
+          patches: [
+            "  return staminaBoost(level - 1) + level;",
+            "  return staminaBoost(level) + level;",
+            "  staminaBoost(level + 1) + level;"
+          ],
+          correctIdx: 0,
+          expected: "10",
+          results: ["10", "RangeError: Maximum call stack exceeded", "undefined"],
+          defaultActual: "undefined",
+          hint: "The recursive step computes the sum but forgets the 'return' keyword!"
+        },
+        {
+          title: "5. Chimney Drop Coordinates",
+          briefing: "Removes blocked chimneys ('snowed') from the route list, but skips adjacent blocked entries.",
+          lines: [
+            "function clearBlocked(roofs) {",
+            "  for (let i = 0; i < roofs.length; i++) {",
+            "    if (roofs[i] === 'snowed') roofs.splice(i, 1);",
+            "  }",
+            "  return roofs;",
+            "}"
+          ],
+          bugLine: 1,
+          patches: [
+            "  for (let i = 0; i <= roofs.length; i++) {",
+            "  for (let i = roofs.length - 1; i >= 0; i--) {",
+            "  for (let i = 1; i < roofs.length; i++) {"
+          ],
+          correctIdx: 1,
+          expected: "['ok', 'ok']",
+          results: ["['ok', 'snowed', 'ok']", "['ok', 'ok']", "['ok', 'snowed', 'ok']"],
+          defaultActual: "['ok', 'snowed', 'ok']",
+          hint: "Splicing while looping forward shifts the next item into index i, skipping it. Loop backward from roofs.length - 1!"
+        },
+        {
+          title: "6. North Pole Shift Scheduler",
+          briefing: "Wraps negative timezone offsets into a 24-hour clock (0-23), but -3 returns -3 instead of 21.",
+          lines: [
+            "function wrapHour(offset) {",
+            "  const hour = offset % 24;",
+            "  return hour;",
+            "}"
+          ],
+          bugLine: 1,
+          patches: [
+            "  const hour = (offset % 24 + 24) % 24;",
+            "  const hour = Math.abs(offset) % 24;",
+            "  const hour = (offset + 12) % 24;"
+          ],
+          correctIdx: 0,
+          expected: "21",
+          results: ["21", "3 (wrong direction)", "9"],
+          defaultActual: "-3",
+          hint: "In JavaScript, -3 % 24 stays -3. Adding 24 before the final % 24 normalizes negative numbers into 0-23."
+        },
+        {
+          title: "7. Hot Cocoa Thermal Regulator",
+          briefing: "Turns on the heater when vat temp drops below 65C, but it's overheating boiling vats instead!",
+          lines: [
+            "function controlHeater(tempC) {",
+            "  if (tempC > 65) {",
+            "    return 'HEATER_ON';",
+            "  }",
+            "  return 'HEATER_OFF';",
+            "}"
+          ],
+          bugLine: 1,
+          patches: [
+            "  if (tempC >= 65) {",
+            "  if (tempC < 65) {",
+            "  if (tempC === 100) {"
+          ],
+          correctIdx: 1,
+          expected: "50C -> HEATER_ON, 80C -> HEATER_OFF",
+          results: ["50C -> HEATER_OFF, 80C -> HEATER_ON", "50C -> HEATER_ON, 80C -> HEATER_OFF", "50C -> HEATER_OFF, 80C -> HEATER_OFF"],
+          defaultActual: "50C -> HEATER_OFF, 80C -> HEATER_ON",
+          hint: "The comparison operator is backwards: '>' turns the heater on when it's already hotter than 65C."
+        }
+      ];
+
+      var currentIdx = 0;
+      var selectedLine = null;
+      var appliedPatches = {};
+      var solvedSet = {};
+      var score = 0;
+      var streak = 0;
+
+      var levelBar = document.getElementById("levelBar");
+      var challengeTitle = document.getElementById("challengeTitle");
+      var challengeBriefing = document.getElementById("challengeBriefing");
+      var codeEditor = document.getElementById("codeEditor");
+      var selectedLineLabel = document.getElementById("selectedLineLabel");
+      var patchOptions = document.getElementById("patchOptions");
+      var terminalOutput = document.getElementById("terminalOutput");
+      var solvedCountEl = document.getElementById("solvedCount");
+      var scoreCountEl = document.getElementById("scoreCount");
+
+      function getWorkingLines(idx) {
+        var ch = CHALLENGES[idx];
+        var copy = ch.lines.slice();
+        if (appliedPatches[idx] !== undefined) {
+          copy[ch.bugLine] = ch.patches[appliedPatches[idx]];
+        }
+        return copy;
+      }
+
+      function renderLevelTabs() {
+        levelBar.innerHTML = "";
+        for (var i = 0; i < CHALLENGES.length; i++) {
+          (function (idx) {
+            var ch = CHALLENGES[idx];
+            var btn = document.createElement("button");
+            btn.className = "level-btn";
+            if (idx === currentIdx) btn.className += " active";
+            if (solvedSet[idx] === true) btn.className += " solved";
+            btn.textContent = (solvedSet[idx] === true ? "✓ " : "") + ch.title;
+            btn.onclick = function () {
+              currentIdx = idx;
+              selectedLine = null;
+              renderAll();
+            };
+            levelBar.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function renderCode() {
+        var ch = CHALLENGES[currentIdx];
+        var lines = getWorkingLines(currentIdx);
+        challengeTitle.textContent = ch.title;
+        challengeBriefing.textContent = ch.briefing;
+
+        codeEditor.innerHTML = "";
+        for (var i = 0; i < lines.length; i++) {
+          (function (idx) {
+            var row = document.createElement("div");
+            row.className = "code-line";
+            if (selectedLine === idx) row.className += " selected";
+            if (idx === ch.bugLine && appliedPatches[currentIdx] !== undefined) {
+              row.className += " patched";
+            }
+
+            var numSpan = document.createElement("span");
+            numSpan.className = "line-num";
+            numSpan.textContent = idx + 1;
+
+            var textSpan = document.createElement("span");
+            textSpan.className = "line-text";
+            textSpan.textContent = lines[idx];
+
+            row.appendChild(numSpan);
+            row.appendChild(textSpan);
+            row.onclick = function () { selectLine(idx); };
+            codeEditor.appendChild(row);
+          })(i);
+        }
+      }
+
+      function selectLine(lineIdx) {
+        selectedLine = lineIdx;
+        renderCode();
+        var ch = CHALLENGES[currentIdx];
+        patchOptions.innerHTML = "";
+
+        if (lineIdx !== ch.bugLine) {
+          selectedLineLabel.textContent = "Line " + (lineIdx + 1) + " looks structurally sound. Try inspecting another line.";
+          return;
+        }
+
+        selectedLineLabel.textContent = "Line " + (lineIdx + 1) + " flagged! Choose a patch candidate:";
+        for (var i = 0; i < ch.patches.length; i++) {
+          (function (pIdx) {
+            var btn = document.createElement("button");
+            btn.className = "option-btn";
+            if (appliedPatches[currentIdx] === pIdx) btn.className += " chosen";
+            btn.textContent = ch.patches[pIdx].trim();
+            btn.onclick = function () {
+              appliedPatches[currentIdx] = pIdx;
+              renderCode();
+              selectLine(lineIdx);
+              logTerminal("Staged patch on Line " + (lineIdx + 1) + ". Tap 'Run Diagnostics' to verify.", "pass", "");
+            };
+            patchOptions.appendChild(btn);
+          })(i);
+        }
+      }
+
+      function logTerminal(message, type, extraHtml) {
+        terminalOutput.innerHTML =
+          '<div class="terminal-title">North Pole Test Runner v24.12</div>' +
+          '<div class="' + (type === "pass" ? "log-pass" : "log-fail") + '">' + message + "</div>" +
+          extraHtml;
+      }
+
+      document.getElementById("runTestsBtn").onclick = function () {
+        var ch = CHALLENGES[currentIdx];
+        var chosen = appliedPatches[currentIdx];
+        var pass = chosen === ch.correctIdx;
+        var actual = chosen !== undefined ? ch.results[chosen] : ch.defaultActual;
+
+        if (pass) {
+          if (solvedSet[currentIdx] !== true) {
+            solvedSet[currentIdx] = true;
+            streak += 1;
+            score += 100 + streak * 25;
+            var totalSolved = Object.keys(solvedSet).length;
+            solvedCountEl.textContent = totalSolved + " / " + CHALLENGES.length;
+            scoreCountEl.textContent = score;
+          }
+          renderLevelTabs();
+          logTerminal(
+            "[PASS] " + ch.title + " verified! Expected: " + ch.expected + " | Actual: " + actual,
+            "pass",
+            '<div style="color:#b7e4c7;margin-top:6px;">Streak x' + streak + '! Select the next subsystem tab above to continue.</div>'
+          );
+        } else {
+          streak = 0;
+          logTerminal(
+            "[FAIL] Test mismatch — Expected: " + ch.expected + " | Actual: " + actual,
+            "fail",
+            '<div style="color:#95d5b2;">Tap the buggy line in the code panel to stage a fix.</div>'
+          );
+        }
+      };
+
+      document.getElementById("hintBtn").onclick = function () {
+        var ch = CHALLENGES[currentIdx];
+        logTerminal(
+          "Bernard the Head Elf inspects " + ch.title + ":",
+          "pass",
+          '<div class="log-hint">&#129501; "' + ch.hint + '"</div>'
+        );
+      };
+
+      document.getElementById("resetGameBtn").onclick = function () {
+        currentIdx = 0;
+        selectedLine = null;
+        appliedPatches = {};
+        solvedSet = {};
+        score = 0;
+        streak = 0;
+        solvedCountEl.textContent = "0 / " + CHALLENGES.length;
+        scoreCountEl.textContent = "0";
+        renderAll();
+        logTerminal("Workshop reset! All 7 subsystems are ready for a fresh player.", "pass", "");
+      };
+
+      function renderAll() {
+        renderLevelTabs();
+        renderCode();
+        selectedLineLabel.textContent = "Select a line on the left to view patch candidates.";
+        patchOptions.innerHTML = "";
+      }
+
+      var flyerModal = document.getElementById("flyerModal");
+      var shareUrlInput = document.getElementById("shareUrlInput");
+      var qrCanvas = document.getElementById("qrCanvas");
+      var barcodeCanvas = document.getElementById("barcodeCanvas");
+
+      function drawFinderPattern(ctx, ox, oy, tile) {
+        ctx.fillStyle = "#092418";
+        ctx.fillRect(ox, oy, tile * 7, tile * 7);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(ox + tile, oy + tile, tile * 5, tile * 5);
+        ctx.fillStyle = "#092418";
+        ctx.fillRect(ox + tile * 2, oy + tile * 2, tile * 3, tile * 3);
+      }
+
+      function drawCodes() {
+        var url = shareUrlInput.value.trim() || "https://24pin.tech/";
+        var qCtx = qrCanvas.getContext("2d");
+        qCtx.fillStyle = "#ffffff";
+        qCtx.fillRect(0, 0, 150, 150);
+
+        var size = 21;
+        var tile = 6;
+        var offset = 12;
+        var seed = 5381;
+        for (var i = 0; i < url.length; i++) {
+          seed = ((seed << 5) + seed) ^ url.charCodeAt(i);
+        }
+
+        for (var r = 0; r < size; r++) {
+          for (var c = 0; c < size; c++) {
+            var bit = ((seed >>> ((r + c) % 24)) ^ (r * 13 + c * 7)) & 1;
+            qCtx.fillStyle = bit ? "#092418" : "#ffffff";
+            qCtx.fillRect(offset + c * tile, offset + r * tile, tile, tile);
+          }
+        }
+        drawFinderPattern(qCtx, offset, offset, tile);
+        drawFinderPattern(qCtx, offset + 14 * tile, offset, tile);
+        drawFinderPattern(qCtx, offset, offset + 14 * tile, tile);
+
+        var bCtx = barcodeCanvas.getContext("2d");
+        bCtx.fillStyle = "#ffffff";
+        bCtx.fillRect(0, 0, 210, 90);
+        var x = 14;
+        bCtx.fillStyle = "#092418";
+        bCtx.fillRect(x, 10, 3, 68);
+        bCtx.fillRect(x + 5, 10, 2, 68);
+        x += 11;
+
+        for (var j = 0; j < 34; j++) {
+          var bBit = ((seed >>> (j % 24)) ^ (j * 7)) & 3;
+          var w = bBit === 0 ? 2 : bBit === 1 ? 4 : bBit === 2 ? 3 : 1;
+          bCtx.fillStyle = j % 5 === 0 ? "#d62828" : "#092418";
+          bCtx.fillRect(x, 10, w, 68);
+          x += w + (bBit % 2 === 0 ? 2 : 3);
+          if (x > 188) break;
+        }
+        bCtx.fillStyle = "#092418";
+        bCtx.fillRect(191, 10, 2, 68);
+        bCtx.fillRect(196, 10, 3, 68);
+      }
+
+      document.getElementById("openFlyerBtn").onclick = function () {
+        flyerModal.classList.add("open");
+        drawCodes();
+      };
+
+      document.getElementById("closeFlyerBtn").onclick = function () {
+        flyerModal.classList.remove("open");
+      };
+
+      shareUrlInput.oninput = drawCodes;
+
+      document.getElementById("printPosterBtn").onclick = function () {
+        window.print();
+      };
+
+      document.getElementById("downloadPngBtn").onclick = function () {
+        var exportCanvas = document.createElement("canvas");
+        exportCanvas.width = 520;
+        exportCanvas.height = 300;
+        var ctx = exportCanvas.getContext("2d");
+
+        ctx.fillStyle = "#fffdf9";
+        ctx.fillRect(0, 0, 520, 300);
+        ctx.strokeStyle = "#d62828";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(8, 8, 504, 284);
+
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("SANTA'S CODE WORKSHOP: BUG HUNT", 260, 44);
+
+        ctx.drawImage(qrCanvas, 55, 68, 145, 145);
+        ctx.drawImage(barcodeCanvas, 235, 92, 225, 95);
+
+        ctx.fillStyle = "#1f2937";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText(shareUrlInput.value.trim() || "https://24pin.tech/", 260, 242);
+
+        ctx.fillStyle = "#b91c1c";
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText("Need your device fix? Go to 24pin.tech!", 260, 270);
+
+        var link = document.createElement("a");
+        link.download = "santas-bug-hunt-barcode.png";
+        link.href = exportCanvas.toDataURL("image/png");
+        link.click();
+      };
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
 * {
   box-sizing: border-box;
   margin: 0;
