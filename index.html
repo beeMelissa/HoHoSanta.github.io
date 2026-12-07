@@ -1295,3 +1295,88 @@
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Santa's Workshop Code Debugger</title>
+  <style>
+    body { font-family: sans-serif; background: #0f172a; color: #fff; text-align: center; margin: 40px; }
+    .card { background: #1e293b; padding: 20px; border-radius: 8px; max-width: 500px; margin: 0 auto; }
+    button { background: #22c55e; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; margin: 5px; }
+    button:hover { background: #16a34a; }
+    .secondary-btn { background: #475569; }
+    .secondary-btn:hover { background: #334155; }
+    
+    /* Certificate / Modal Styling */
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; }
+    .modal-content { background: #fff; color: #333; padding: 30px; border-radius: 12px; border: 4px double #dc2626; max-width: 450px; text-align: center; }
+    .modal-content h2 { color: #dc2626; margin-top: 0; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>🎄 Santa's Workshop Debugger 🎄</h1>
+    <p>Score: <span id="score">0</span> / 100 PTS</p>
+    <p id="status-text">Click "Solve Bug" to complete the workshop challenges!</p>
+    
+    <button id="solve-btn" onclick="solveBug()">Solve Bug (+25 PTS)</button>
+    <button class="secondary-btn" onclick="resetGame()">Restart Game</button>
+  </div>
+
+  <!-- Completion Certificate Modal -->
+  <div id="cert-modal" class="modal">
+    <div class="modal-content">
+      <h2>🎄 Certificate of Completion 🎄</h2>
+      <p><em>Santa's Workshop Code Debugger</em></p>
+      <p>This certifies that the player has successfully identified and fixed all bugs in Santa's code!</p>
+      <hr>
+      <p>🏆 <strong>Final Status:</strong> Master Elf Developer</p>
+      <p>⭐ <strong>Score:</strong> <span id="final-score">100</span> / 100 PTS</p>
+      <hr>
+      <button onclick="closeModal()">Back to Game</button>
+      <button style="background:#dc2626;" onclick="resetGame()">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. Initial State Definition
+    let score = 0;
+    const maxScore = 100;
+
+    // 2. Main Action Function
+    function solveBug() {
+      if (score < maxScore) {
+        score += 25;
+        document.getElementById('score').textContent = score;
+
+        if (score >= maxScore) {
+          document.getElementById('status-text').textContent = "All bugs fixed! Great job!";
+          showCertificate();
+        }
+      }
+    }
+
+    // 3. Show Modal Function
+    function showCertificate() {
+      document.getElementById('final-score').textContent = score;
+      document.getElementById('cert-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('cert-modal').style.display = 'none';
+    }
+
+    // 4. Reset Function (Makes the game replayable unlimited times)
+    function resetGame() {
+      score = 0;
+      document.getElementById('score').textContent = score;
+      document.getElementById('status-text').textContent = "Click \"Solve Bug\" to complete the workshop challenges!";
+      document.getElementById('solve-btn').disabled = false;
+      closeModal();
+    }
+  </script>
+
+</body>
+</html>
