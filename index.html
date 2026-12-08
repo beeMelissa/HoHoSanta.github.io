@@ -7,689 +7,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <header>
-    <div class="brand">
-      <h1>🎅 Santa's Workshop Debugger</h1>
-      <p>Fix Santa's code and enter the raffle!</p>
-    </div>
-    <button onclick="openCertModal()" style="background: #2dc653; color: white; padding: 10px 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">
-      🏆 View Certificate & Raffle
-    </button>
-  </header>
-
-  <!-- Certificate & Raffle Modal Popup -->
-  <div id="certModal" class="modal-backdrop open">
-    <div class="modal-card">
-      <button class="close-modal" onclick="closeCertModal()" aria-label="Close modal">&times;</button>
-      
-      <!-- Certificate Frame -->
-      <div id="certificateFrame" class="certificate-frame">
-        <h2>🎄 Certificate of Completion 🎄</h2>
-        <p class="certificate-subtitle">Santa's Workshop Code Debugger</p>
-        
-        <p style="font-size: 1rem; color: #374151; margin-bottom: 8px;">
-          This certifies that the player has successfully identified and fixed all bugs in Santa's code!
-        </p>
-
-        <div class="cert-stats-box">
-          <p>🏆 <strong>Final Status:</strong> Master Elf Developer</p>
-          <p>⭐ <strong>Score:</strong> 100 / 100 PTS</p>
-          <p>📅 <strong>Date Completed:</strong> December 2026</p>
-        </div>
-
-        <div class="signature-area">
-          <div>
-            <p style="text-decoration: underline;">Santa Claus</p>
-            <p style="font-size: 0.75rem; font-weight: normal;">Head of Workshop</p>
-          </div>
-          <div>
-            <p style="text-decoration: underline;">Bernard</p>
-            <p style="font-size: 0.75rem; font-weight: normal;">Lead Tech Elf</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- Raffle Form Section (Google Sheets Integration) -->
-      <div class="raffle-section" style="margin-top: 20px; padding-top: 15px; border-top: 2px dashed #d1d5db; text-align: left;">
-        <h3 style="color: #990000; font-size: 1.15rem; margin-bottom: 6px;">🎁 Enter Santa's Workshop Raffle</h3>
-        <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 12px;">
-          Submit your name and Student ID below to automatically enter your score into the class raffle spreadsheet!
-        </p>
-
-        <form action="https://api.sheetmonkey.io/form/F4LmT8Yo3jEADzEAk2cBC" method="POST" id="raffleForm">
-          <div style="margin-bottom: 10px;">
-            <label for="studentName" style="display: block; font-size: 0.85rem; font-weight: bold; color: #374151;">Full Name:</label>
-            <input type="text" id="studentName" name="Name" required placeholder="e.g. Santa Claus" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; margin-top: 4px;">
-          </div>
-
-          <div style="margin-bottom: 12px;">
-            <label for="studentId" style="display: block; font-size: 0.85rem; font-weight: bold; color: #374151;">Student ID:</label>
-            <input type="text" id="studentId" name="StudentID" required placeholder="e.g. 123456" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; margin-top: 4px;">
-          </div>
-
-          <button type="submit" style="background: #2dc653; color: white; font-weight: bold; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; width: 100%;">
-            Submit Entry to Spreadsheet
-          </button>
-        </form>
-      </div>
-
-      <!-- Modal Action Buttons -->
-      <div class="modal-actions" style="margin-top: 16px; display: flex; gap: 10px;">
-        <button class="btn-print" onclick="window.print()">🖨️ Print Certificate</button>
-        <button onclick="closeCertModal()" style="background: #4b5563; color: white; border: none; padding: 10px 16px; border-radius: 8px; font-weight: bold; cursor: pointer;">
-          🎮 Back to Game
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- JavaScript to handle showing and hiding the modal -->
-  <script>
-    function openCertModal() {
-      document.getElementById('certModal').classList.add('open');
-    }
-
-    function closeCertModal() {
-      document.getElementById('certModal').classList.remove('open');
-    }
-
-    document.getElementById('certModal').addEventListener('click', function(event) {
-      if (event.target === this) {
-        closeCertModal();
-      }
-    });
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Santa's Code Workshop: Bug Hunt</title>
-  <style>
-    :root {
-      --bg-green-top: #14452f;
-      --bg-green-deep: #092418;
-      --bg-panel: #0f3624;
-      --bg-code: #071b12;
-      --accent-red: #d62828;
-      --accent-green: #2dc653;
-      --accent-gold: #fcbf49;
-      --text-light: #f8f9fa;
-      --text-muted: #b7e4c7;
-      --border-color: #2d6a4f;
-      --sticky-yellow: #fff59d;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    }
-
-    body {
-      background: radial-gradient(circle at top, var(--bg-green-top) 0%, var(--bg-green-deep) 85%);
-      color: var(--text-light);
-      min-height: 100vh;
-      padding: 20px;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    /* Animated Holiday Confetti & Snow Layer */
-    #confettiCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Top Sticky Note for 24pin.tech */
-    .sticky-note-wrapper {
-      position: relative;
-      z-index: 20;
-      display: flex;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-
-    @media (min-width: 1180px) {
-      .sticky-note-wrapper {
-        position: fixed;
-        top: 16px;
-        right: 20px;
-        margin-bottom: 0;
-      }
-    }
-
-    .sticky-note {
-      display: block;
-      width: 235px;
-      background: linear-gradient(145deg, #fff9b0 0%, var(--sticky-yellow) 100%);
-      color: #1f2937;
-      text-decoration: none;
-      padding: 18px 16px 14px;
-      border-radius: 3px 3px 16px 3px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
-      transform: rotate(2.2deg);
-      transition: transform 0.2s ease;
-      position: relative;
-    }
-
-    .sticky-note:hover {
-      transform: rotate(0deg) scale(1.04);
-    }
-
-    .candy-tape {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-3deg);
-      width: 78px;
-      height: 18px;
-      background: repeating-linear-gradient(
-        45deg,
-        #d62828,
-        #d62828 7px,
-        #ffffff 7px,
-        #ffffff 14px
-      );
-      border-radius: 2px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
-    }
-
-    .sticky-note-title {
-      font-weight: 800;
-      font-size: 0.96rem;
-      color: #111827;
-      margin-bottom: 6px;
-    }
-
-    .sticky-note-cta {
-      display: inline-block;
-      background: #d62828;
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 4px 9px;
-      border-radius: 5px;
-    }
-
-    .app-container {
-      max-width: 1120px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 5;
-    }
-
-    header {
-      background: rgba(15, 54, 36, 0.92);
-      border: 2px solid var(--border-color);
-      border-radius: 14px;
-      padding: 18px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
-    }
-
-    .brand h1 {
-      font-size: 1.5rem;
-      color: #fff;
-    }
-
-    .brand p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .hud {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .stat-pill {
-      background: var(--bg-code);
-      border: 1px solid var(--border-color);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .stat-pill span {
-      color: var(--accent-gold);
-    }
-
-    .btn-flyer {
-      background: linear-gradient(135deg, #d62828, #9b1c1c);
-      color: #fff;
-      border: 1px solid #ff758f;
-      padding: 9px 15px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-
-    .level-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .level-btn {
-      background: rgba(15, 54, 36, 0.9);
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      padding: 8px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.86rem;
-    }
-
-    .level-btn.active {
-      background: var(--accent-red);
-      color: #fff;
-      border-color: #ffccd5;
-    }
-
-    .level-btn.solved {
-      border-color: var(--accent-green);
-      color: #80ed99;
-    }
-
-    .workspace {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 860px) {
-      .workspace {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel {
-      background: rgba(15, 54, 36, 0.92);
-      border: 2px solid var(--border-color);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-    }
-
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .panel-header h2 {
-      font-size: 1.15rem;
-      color: var(--accent-gold);
-    }
-
-    .badge-diff {
-      background: rgba(252, 191, 73, 0.18);
-      color: var(--accent-gold);
-      border: 1px solid var(--accent-gold);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .briefing {
-      font-size: 0.94rem;
-      line-height: 1.5;
-      color: #e9f5db;
-      margin-bottom: 14px;
-      background: rgba(7, 27, 18, 0.7);
-      padding: 12px;
-      border-radius: 8px;
-      border-left: 4px solid var(--accent-gold);
-    }
-
-    .code-editor {
-      background: var(--bg-code);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      overflow: hidden;
-      font-family: 'Consolas', 'Courier New', monospace;
-    }
-
-    .code-line {
-      display: flex;
-      align-items: center;
-      padding: 8px 12px;
-      cursor: pointer;
-      border-left: 4px solid transparent;
-      font-size: 0.92rem;
-    }
-
-    .code-line:hover {
-      background: rgba(183, 228, 199, 0.12);
-    }
-
-    .code-line.selected {
-      background: rgba(252, 191, 73, 0.22);
-      border-left-color: var(--accent-gold);
-    }
-
-    .code-line.patched {
-      background: rgba(45, 198, 83, 0.22);
-      border-left-color: var(--accent-green);
-    }
-
-    .line-num {
-      width: 32px;
-      color: #74c69d;
-      user-select: none;
-    }
-
-    .line-text {
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #f1faee;
-    }
-
-    .instruction-tip {
-      margin-top: 10px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    .patch-box {
-      background: var(--bg-code);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .patch-box h3 {
-      font-size: 0.96rem;
-      margin-bottom: 10px;
-      color: var(--text-muted);
-    }
-
-    .option-btn {
-      display: block;
-      width: 100%;
-      text-align: left;
-      background: #12402b;
-      border: 1px solid #2d6a4f;
-      color: #f8f9fa;
-      padding: 10px 12px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      cursor: pointer;
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 0.88rem;
-    }
-
-    .option-btn:hover {
-      border-color: var(--accent-gold);
-      background: #1b573b;
-    }
-
-    .option-btn.chosen {
-      border-color: var(--accent-green);
-      background: rgba(45, 198, 83, 0.25);
-    }
-
-    .action-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .btn-primary {
-      background: #2b9348;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .btn-hint {
-      background: #1b4332;
-      color: #fff;
-      border: 1px solid #40916c;
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .terminal {
-      background: #04120c;
-      border: 1px solid #1b4332;
-      border-radius: 10px;
-      padding: 14px;
-      font-family: 'Consolas', 'Courier New', monospace;
-      font-size: 0.86rem;
-      min-height: 155px;
-    }
-
-    .terminal-title {
-      color: #74c69d;
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 8px;
-    }
-
-    .log-pass {
-      color: #52b788;
-      margin-bottom: 6px;
-    }
-
-    .log-fail {
-      color: #ff758f;
-      margin-bottom: 6px;
-    }
-
-    .log-hint {
-      color: #fcbf49;
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-
-    /* Flyer & Barcode Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(4, 18, 12, 0.86);
-      z-index: 100;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      background: #fff;
-      color: #111827;
-      max-width: 540px;
-      width: 100%;
-      border-radius: 16px;
-      padding: 24px;
-      position: relative;
-      max-height: 92vh;
-      overflow-y: auto;
-    }
-
-    .close-modal {
-      position: absolute;
-      top: 14px;
-      right: 16px;
-      background: #e5e7eb;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .flyer-poster {
-      border: 4px dashed #d62828;
-      border-radius: 14px;
-      padding: 20px;
-      text-align: center;
-      background: #fffdf9;
-      margin-top: 8px;
-    }
-
-    .flyer-poster h2 {
-      color: #b91c1c;
-      font-size: 1.45rem;
-      margin-bottom: 6px;
-    }
-
-    .flyer-poster p {
-      color: #374151;
-      font-size: 0.94rem;
-      margin-bottom: 14px;
-    }
-
-    .codes-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 18px;
-      margin: 14px 0;
-    }
-
-    .code-box {
-      background: #fff;
-      border: 2px solid #e5e7eb;
-      padding: 10px;
-      border-radius: 10px;
-    }
-
-    .code-box canvas {
-      display: block;
-      margin: 0 auto;
-    }
-
-    .code-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #4b5563;
-      margin-top: 6px;
-    }
-
-    .flyer-footer-note {
-      background: #fef08a;
-      border: 1px solid #eab308;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: #1f2937;
-      margin-top: 10px;
-    }
-
-    .url-controls {
-      margin-top: 16px;
-      text-align: left;
-    }
-
-    .url-controls label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: #374151;
-    }
-
-    .url-controls input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-print {
-      background: #b91c1c;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    .btn-download {
-      background: #15803d;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-weight: 700;
-      cursor: pointer;
-      flex: 1;
-    }
-
-    @media print {
-      body * {
-        visibility: hidden;
-      }
-      #flyerPoster, #flyerPoster * {
-        visibility: visible;
-      }
-      #flyerPoster {
-        position: fixed;
-        left: 50%;
-        top: 50%;
-        transform: translate(-50%, -50%);
-        width: 90%;
-        max-width: 650px;
-        border: 6px dashed #b91c1c;
-        padding: 36px;
-      }
-    }
-  </style>
-</head>
-<body>
-  <canvas id="confettiCanvas"></canvas>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div class="light-strand" id="lightStrand" aria-hidden="true"></div>
+  <div class="snow-ground" aria-hidden="true"></div>
+  <div class="pine pine-left" aria-hidden="true"><span></span><div class="star">★</div></div>
+  <div class="pine pine-right" aria-hidden="true"><span></span><div class="star">★</div></div>
 
   <div class="sticky-note-wrapper">
     <a class="sticky-note" href="https://24pin.tech/" target="_blank" rel="noopener noreferrer">
@@ -702,13 +24,18 @@
   <div class="app-container">
     <header>
       <div class="brand">
-        <h1>&#127877; Santa's Code Workshop: Bug Hunt</h1>
-        <p>Inspect North Pole subsystems, click the buggy line, and deploy a clean patch.</p>
+        <h1>🎅 Santa's Code Workshop: Bug Hunt</h1>
+        <p>Click the buggy line, choose a patch, and run diagnostics yourself.</p>
       </div>
       <div class="hud">
         <div class="stat-pill">Systems Fixed: <span id="solvedCount">0 / 7</span></div>
-        <div class="stat-pill">&#127852; Candy Canes: <span id="scoreCount">0</span></div>
-        <button class="btn-flyer" id="openFlyerBtn">&#128424; Print Flyer / QR Barcode</button>
+        <div class="stat-pill">Score: <span id="scoreCount">0</span> / 100</div>
+        <div class="sleigh-track" title="Sleigh progress">
+          <div class="sleigh-fill" id="sleighFill"></div>
+          <div class="sleigh-label" id="sleighLabel">🛷 0%</div>
+        </div>
+        <button class="btn-cert" id="openCertBtn" disabled>🏆 Certificate locked</button>
+        <button class="btn-restart" id="restartBtn" type="button">Restart</button>
       </div>
     </header>
 
@@ -718,141 +45,93 @@
       <section class="panel">
         <div class="panel-header">
           <h2 id="challengeTitle">1. Sleigh Route Optimizer</h2>
-          <span class="badge-diff">Medium</span>
+          <span class="badge-diff" id="challengeDiff">Medium</span>
         </div>
         <p class="briefing" id="challengeBriefing"></p>
         <div class="code-editor" id="codeEditor"></div>
-        <p class="instruction-tip">&#128070; Click any line of code above to inspect it for bugs.</p>
+        <p class="instruction-tip">Click a line that looks wrong. Only the real bug offers patch choices.</p>
       </section>
 
       <section class="panel">
         <div class="panel-header">
-          <h2>Patch Workbench &amp; Diagnostics</h2>
+          <h2>Patch Workbench</h2>
         </div>
-
-        <div class="patch-box" id="patchBox">
+        <div class="patch-box">
           <h3 id="selectedLineLabel">Select a line on the left to view patch candidates.</h3>
           <div id="patchOptions"></div>
         </div>
-
         <div class="action-row">
-          <button class="btn-primary" id="runTestsBtn">&#9654; Run Diagnostics</button>
-          <button class="btn-hint" id="hintBtn">&#129501; Ask Bernard (Hint)</button>
+          <button class="btn-primary" id="runTestsBtn" type="button">▶ Run Diagnostics</button>
+          <button class="btn-hint" id="hintBtn" type="button">🧝 Ask Bernard</button>
         </div>
-
         <div class="terminal" id="terminalOutput">
           <div class="terminal-title">North Pole Test Runner v24.12</div>
-          <div style="color:#b7e4c7;">Ready. Click a suspicious line of code or run diagnostics to inspect test failures.</div>
+          <div class="log-note">Ready. Find the bug by hand, stage a patch, then run diagnostics.</div>
         </div>
       </section>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="flyerModal">
+  <div class="modal-backdrop" id="certModal">
     <div class="modal-card">
-      <button class="close-modal" id="closeFlyerBtn" title="Close">&times;</button>
-
-      <div class="flyer-poster" id="flyerPoster">
-        <h2>&#127876; CAN YOU FIX SANTA'S CODE? &#127877;</h2>
-        <p>Scan the QR code or barcode below to play <strong>Santa's Code Workshop: Bug Hunt</strong> and debug 7 North Pole systems!</p>
-
-        <div class="codes-row">
-          <div class="code-box">
-            <canvas id="qrCanvas" width="150" height="150"></canvas>
-            <div class="code-label">SCAN TO PLAY</div>
-          </div>
-          <div class="code-box">
-            <canvas id="barcodeCanvas" width="210" height="90"></canvas>
-            <div class="code-label">NP-BUGHUNT-2026</div>
-          </div>
+      <button class="close-modal" id="closeCertBtn" type="button" aria-label="Close">&times;</button>
+      <div id="certificateFrame" class="certificate-frame">
+        <h2>🎄 Certificate of Completion 🎄</h2>
+        <p class="certificate-subtitle">Santa's Workshop Code Debugger</p>
+        <p>This certifies that <strong id="certName">the player</strong> found and fixed every bug in Santa's code.</p>
+        <div class="cert-stats-box">
+          <p>🏆 <strong>Final Status:</strong> Master Elf Developer</p>
+          <p>⭐ <strong>Score:</strong> <span id="finalScore">0</span> / 100 PTS</p>
+          <p>📅 <strong>Date Completed:</strong> <span id="completedOn">—</span></p>
         </div>
-
-        <div class="flyer-footer-note">
-          &#128295; Need your device fix? Go to <strong>24pin.tech</strong>!
+        <div class="signature-area">
+          <div>
+            <p style="text-decoration: underline;">Santa Claus</p>
+            <p style="font-size: 0.75rem; font-weight: normal;">Head of Workshop</p>
+          </div>
+          <div>
+            <p style="text-decoration: underline;">Bernard</p>
+            <p style="font-size: 0.75rem; font-weight: normal;">Lead Tech Elf</p>
+          </div>
         </div>
       </div>
 
-      <div class="url-controls">
-        <label for="shareUrlInput">Game Link for QR Code &amp; Social Media:</label>
-        <input type="text" id="shareUrlInput" value="https://24pin.tech/santa-bug-hunt" />
-        <div class="modal-actions">
-          <button class="btn-print" id="printPosterBtn">&#128424; Print School Poster</button>
-          <button class="btn-download" id="downloadPngBtn">&#11015; Download Barcode PNG</button>
-        </div>
+      <div class="raffle-section">
+        <h3>🎁 Enter Santa's Workshop Raffle</h3>
+        <p>Submit your name and Student ID to enter your real score into the class raffle spreadsheet.</p>
+        <form action="https://api.sheetmonkey.io/form/F4LmT8Yo3jEADzEAk2cBC" method="POST" id="raffleForm">
+          <div class="field">
+            <label for="studentName">Full Name:</label>
+            <input type="text" id="studentName" name="Name" required placeholder="e.g. Santa Claus">
+          </div>
+          <div class="field">
+            <label for="studentId">Student ID:</label>
+            <input type="text" id="studentId" name="StudentID" required placeholder="e.g. 123456">
+          </div>
+          <input type="hidden" name="Score" id="raffleScore" value="0">
+          <input type="hidden" name="Status" value="Master Elf Developer">
+          <input type="hidden" name="SystemsFixed" id="raffleSystems" value="0">
+          <button class="btn-submit" type="submit">Submit Entry to Spreadsheet</button>
+        </form>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-print" id="printCertBtn" type="button">🖨️ Print Certificate</button>
+        <button class="btn-back" id="backToGameBtn" type="button">🎮 Back to Game</button>
       </div>
     </div>
   </div>
 
   <script>
     (function () {
-      /* Holiday Confetti & Snow Animation */
-      const confettiCanvas = document.getElementById("confettiCanvas");
-      const cCtx = confettiCanvas.getContext("2d");
-      const CONFETTI_COLORS = ["#d62828", "#fcbf49", "#ffffff", "#52b788", "#ffccd5"];
-      let particles = [];
+      var BULB_COLORS = ["#e63946", "#fcbf49", "#2dc653", "#f8f9fa", "#ff8fab"];
+      var POINTS = [15, 15, 14, 14, 14, 14, 14];
+      var STORAGE_KEY = "santas-workshop-bug-hunt";
 
-      function resizeConfetti() {
-        confettiCanvas.width = window.innerWidth;
-        confettiCanvas.height = window.innerHeight;
-      }
-
-      function initParticles() {
-        resizeConfetti();
-        particles = [];
-        for (let i = 0; i < 65; i++) {
-          particles.push({
-            x: Math.random() * confettiCanvas.width,
-            y: Math.random() * confettiCanvas.height,
-            w: 5 + Math.random() * 6,
-            h: 4 + Math.random() * 5,
-            color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-            speedY: 0.6 + Math.random() * 1.4,
-            speedX: (Math.random() - 0.5) * 0.8,
-            angle: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 0.06,
-            isSnow: i % 3 === 0
-          });
-        }
-      }
-
-      function animateConfetti() {
-        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
-          p.y += p.speedY;
-          p.x += p.speedX + Math.sin(p.angle) * 0.35;
-          p.angle += p.spin;
-
-          if (p.y > confettiCanvas.height + 10) {
-            p.y = -10;
-            p.x = Math.random() * confettiCanvas.width;
-          }
-
-          cCtx.save();
-          cCtx.translate(p.x, p.y);
-          cCtx.rotate(p.angle);
-          cCtx.fillStyle = p.color;
-          cCtx.globalAlpha = p.isSnow ? 0.65 : 0.85;
-          if (p.isSnow) {
-            cCtx.beginPath();
-            cCtx.arc(0, 0, p.w * 0.45, 0, Math.PI * 2);
-            cCtx.fill();
-          } else {
-            cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          }
-          cCtx.restore();
-        }
-        requestAnimationFrame(animateConfetti);
-      }
-
-      window.addEventListener("resize", resizeConfetti);
-      initParticles();
-      animateConfetti();
-
-      /* 7 Debugging Challenges */
-      const CHALLENGES = [
+      var CHALLENGES = [
         {
           title: "1. Sleigh Route Optimizer",
+          difficulty: "Medium",
           briefing: "Calculates total miles across Santa's rooftop stops. Currently crashes or returns NaN on the final stop.",
           lines: [
             "function totalRouteMiles(stops) {",
@@ -869,16 +148,16 @@
             "  for (let i = 0; i < stops.length; i++) {",
             "  for (let i = 0; i <= stops.length - 2; i++) {"
           ],
-          hint: "Arrays are 0-indexed. When i equals stops.length, stops[i] is undefined, turning miles into NaN!",
+          hint: "Arrays are 0-indexed. When i equals stops.length, stops[i] is undefined, turning miles into NaN.",
           runTest: function (currentLines) {
-            const fn = new Function("stops", currentLines.slice(1, -1).join("\n"));
-            const actual = fn([12, 8, 20]);
+            var actual = invoke(currentLines, [[12, 8, 20]]);
             return { pass: actual === 40, expected: "40", actual: String(actual) };
           }
         },
         {
           title: "2. Naughty / Nice Sorter",
-          briefing: "Checks a child's status flag. Right now, every single child is being marked 'Nice'!",
+          difficulty: "Easy",
+          briefing: "Checks a child's status flag. Right now, every single child is being marked Nice.",
           lines: [
             "function checkListStatus(child) {",
             "  if (child.status = 'nice') {",
@@ -893,39 +172,36 @@
             "  if (child.status != 'nice') {",
             "  if (child.status = 'coal') {"
           ],
-          hint: "A single '=' assigns the value 'nice' instead of comparing with '==='.",
+          hint: "A single = assigns the value 'nice' instead of comparing with ===.",
           runTest: function (currentLines) {
-            const fn = new Function("child", currentLines.slice(1, -1).join("\n"));
-            const actual = fn({ status: "naughty" });
+            var actual = invoke(currentLines, [{ status: "naughty" }]);
             return { pass: actual === "Coal Stocking", expected: "'Coal Stocking'", actual: "'" + actual + "'" };
           }
         },
         {
           title: "3. Gift Wrapping Inventory",
+          difficulty: "Easy",
           briefing: "Adds barcode sticker counts from scanner strings, but '15' + '5' is producing '155' instead of 20.",
           lines: [
             "function sumScannedBoxes(scanA, scanB) {",
-            "  let total = 0;",
-            "  total += scanA;",
-            "  total += scanB;",
-            "  return total;",
+            "  return scanA + scanB;",
             "}"
           ],
-          bugLine: 2,
+          bugLine: 1,
           patches: [
-            "  total += String(scanA);",
-            "  total += Number(scanA);",
-            "  total = scanA + scanB;"
+            "  return String(scanA) + String(scanB);",
+            "  return Number(scanA) + Number(scanB);",
+            "  return scanA + scanB + 0;"
           ],
-          hint: "Adding a string to 0 converts total into a string. Wrap scanA with Number(scanA) so arithmetic addition runs.",
+          hint: "Scanner values arrive as strings. The + operator concatenates strings, so wrap each value in Number() before adding.",
           runTest: function (currentLines) {
-            const fn = new Function("scanA", "scanB", currentLines.slice(1, -1).join("\n"));
-            const actual = fn("15", "5");
+            var actual = invoke(currentLines, ["15", "5"]);
             return { pass: actual === 20, expected: "20", actual: JSON.stringify(actual) };
           }
         },
         {
           title: "4. Reindeer Stamina Calculator",
+          difficulty: "Medium",
           briefing: "Recursively sums energy boosts down to 1, but always returns undefined.",
           lines: [
             "function staminaBoost(level) {",
@@ -939,15 +215,15 @@
             "  return staminaBoost(level) + level;",
             "  staminaBoost(level + 1) + level;"
           ],
-          hint: "The recursive step computes the sum but forgets the 'return' keyword!",
+          hint: "The recursive step computes the sum but forgets the return keyword.",
           runTest: function (currentLines) {
-            const fn = new Function("level", currentLines.slice(1, -1).join("\n"));
-            const actual = fn(4);
+            var actual = invoke(currentLines, [4]);
             return { pass: actual === 10, expected: "10", actual: String(actual) };
           }
         },
         {
           title: "5. Chimney Drop Coordinates",
+          difficulty: "Tricky",
           briefing: "Removes blocked chimneys ('snowed') from the route list, but skips adjacent blocked entries.",
           lines: [
             "function clearBlocked(roofs) {",
@@ -963,10 +239,9 @@
             "  for (let i = roofs.length - 1; i >= 0; i--) {",
             "  for (let i = 1; i < roofs.length; i++) {"
           ],
-          hint: "Splicing while looping forward shifts the next item into index i, skipping it. Loop backward from roofs.length - 1!",
+          hint: "Splicing while looping forward shifts the next item into index i and skips it. Loop backward from roofs.length - 1.",
           runTest: function (currentLines) {
-            const fn = new Function("roofs", currentLines.slice(1, -1).join("\n"));
-            const actual = fn(["ok", "snowed", "snowed", "ok"]);
+            var actual = invoke(currentLines, [["ok", "snowed", "snowed", "ok"]]);
             return {
               pass: JSON.stringify(actual) === JSON.stringify(["ok", "ok"]),
               expected: "['ok', 'ok']",
@@ -976,6 +251,7 @@
         },
         {
           title: "6. North Pole Shift Scheduler",
+          difficulty: "Tricky",
           briefing: "Wraps negative timezone offsets into a 24-hour clock (0-23), but -3 returns -3 instead of 21.",
           lines: [
             "function wrapHour(offset) {",
@@ -989,16 +265,16 @@
             "  const hour = Math.abs(offset) % 24;",
             "  const hour = (offset + 12) % 24;"
           ],
-          hint: "In JavaScript, -3 % 24 stays -3. Adding 24 before the final % 24 normalizes negative numbers into 0-23.",
+          hint: "In JavaScript, -3 % 24 stays -3. Adding 24 before the final % 24 wraps negative numbers into 0-23.",
           runTest: function (currentLines) {
-            const fn = new Function("offset", currentLines.slice(1, -1).join("\n"));
-            const actual = fn(-3);
+            var actual = invoke(currentLines, [-3]);
             return { pass: actual === 21, expected: "21", actual: String(actual) };
           }
         },
         {
           title: "7. Hot Cocoa Thermal Regulator",
-          briefing: "Turns on the heater when vat temp drops below 65C, but it's overheating boiling vats instead!",
+          difficulty: "Easy",
+          briefing: "Turns on the heater when vat temp drops below 65C, but it is heating boiling vats instead.",
           lines: [
             "function controlHeater(tempC) {",
             "  if (tempC > 65) {",
@@ -1013,11 +289,10 @@
             "  if (tempC < 65) {",
             "  if (tempC === 100) {"
           ],
-          hint: "The comparison operator is backwards: '>' turns the heater on when it's already hotter than 65C.",
+          hint: "The comparison is backwards. > turns the heater on when the cocoa is already hotter than 65C.",
           runTest: function (currentLines) {
-            const fn = new Function("tempC", currentLines.slice(1, -1).join("\n"));
-            const cold = fn(50);
-            const hot = fn(80);
+            var cold = invoke(currentLines, [50]);
+            var hot = invoke(currentLines, [80]);
             return {
               pass: cold === "HEATER_ON" && hot === "HEATER_OFF",
               expected: "50C -> HEATER_ON, 80C -> HEATER_OFF",
@@ -1027,40 +302,174 @@
         }
       ];
 
-      let currentIdx = 0;
-      let selectedLine = null;
-      let appliedPatches = {};
-      let solvedSet = new Set();
-      let score = 0;
-      let streak = 0;
+      var currentIdx = 0;
+      var selectedLine = null;
+      var appliedPatches = {};
+      var solvedSet = new Set();
+      var score = 0;
+      var completedOn = "";
+      var celebrationOn = false;
 
-      const levelBar = document.getElementById("levelBar");
-      const challengeTitle = document.getElementById("challengeTitle");
-      const challengeBriefing = document.getElementById("challengeBriefing");
-      const codeEditor = document.getElementById("codeEditor");
-      const selectedLineLabel = document.getElementById("selectedLineLabel");
-      const patchOptions = document.getElementById("patchOptions");
-      const terminalOutput = document.getElementById("terminalOutput");
-      const solvedCountEl = document.getElementById("solvedCount");
-      const scoreCountEl = document.getElementById("scoreCount");
+      var levelBar = document.getElementById("levelBar");
+      var challengeTitle = document.getElementById("challengeTitle");
+      var challengeDiff = document.getElementById("challengeDiff");
+      var challengeBriefing = document.getElementById("challengeBriefing");
+      var codeEditor = document.getElementById("codeEditor");
+      var selectedLineLabel = document.getElementById("selectedLineLabel");
+      var patchOptions = document.getElementById("patchOptions");
+      var terminalOutput = document.getElementById("terminalOutput");
+      var solvedCountEl = document.getElementById("solvedCount");
+      var scoreCountEl = document.getElementById("scoreCount");
+      var sleighFill = document.getElementById("sleighFill");
+      var sleighLabel = document.getElementById("sleighLabel");
+      var openCertBtn = document.getElementById("openCertBtn");
+      var certModal = document.getElementById("certModal");
+      var snowCanvas = document.getElementById("snowCanvas");
+      var snowCtx = snowCanvas.getContext("2d");
+      var flakes = [];
+
+      function invoke(currentLines, args) {
+        var source = currentLines.join("\n");
+        var name = source.match(/function\s+([A-Za-z0-9_]+)/)[1];
+        var fn = new Function(source + "\nreturn " + name + ";")();
+        return fn.apply(null, args);
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (ch) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+        });
+      }
+
+      function buildLights() {
+        var strand = document.getElementById("lightStrand");
+        var count = Math.max(16, Math.floor(window.innerWidth / 48));
+        strand.innerHTML = "";
+        for (var i = 0; i < count; i++) {
+          var bulb = document.createElement("span");
+          bulb.className = "bulb";
+          bulb.style.background = BULB_COLORS[i % BULB_COLORS.length];
+          bulb.style.color = BULB_COLORS[i % BULB_COLORS.length];
+          bulb.style.animationDelay = (i % 5) * 0.18 + "s";
+          strand.appendChild(bulb);
+        }
+      }
+
+      function resizeSnow() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function drawFlake(x, y, radius, rotation) {
+        snowCtx.save();
+        snowCtx.translate(x, y);
+        snowCtx.rotate(rotation);
+        snowCtx.strokeStyle = "rgba(255,255,255,0.92)";
+        snowCtx.lineWidth = Math.max(1, radius / 7);
+        snowCtx.beginPath();
+        for (var arm = 0; arm < 6; arm++) {
+          var angle = (Math.PI / 3) * arm;
+          var tipX = Math.cos(angle) * radius;
+          var tipY = Math.sin(angle) * radius;
+          snowCtx.moveTo(0, 0);
+          snowCtx.lineTo(tipX, tipY);
+          var branch = radius * 0.55;
+          var bx = Math.cos(angle) * branch;
+          var by = Math.sin(angle) * branch;
+          snowCtx.moveTo(bx, by);
+          snowCtx.lineTo(bx + Math.cos(angle + 0.7) * radius * 0.28, by + Math.sin(angle + 0.7) * radius * 0.28);
+          snowCtx.moveTo(bx, by);
+          snowCtx.lineTo(bx + Math.cos(angle - 0.7) * radius * 0.28, by + Math.sin(angle - 0.7) * radius * 0.28);
+        }
+        snowCtx.stroke();
+        snowCtx.restore();
+      }
+
+      function seedSnow() {
+        resizeSnow();
+        flakes = [];
+        var total = celebrationOn ? 110 : 70;
+        for (var i = 0; i < total; i++) {
+          flakes.push({
+            x: Math.random() * snowCanvas.width,
+            y: Math.random() * snowCanvas.height,
+            r: 2 + Math.random() * 5,
+            speedY: 0.45 + Math.random() * 1.5,
+            drift: (Math.random() - 0.5) * 0.7,
+            spin: (Math.random() - 0.5) * 0.02,
+            angle: Math.random() * Math.PI * 2,
+            round: i % 3 === 0
+          });
+        }
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (var i = 0; i < flakes.length; i++) {
+          var flake = flakes[i];
+          flake.y += flake.speedY * (celebrationOn ? 1.35 : 1);
+          flake.x += flake.drift + Math.sin(flake.angle) * 0.35;
+          flake.angle += flake.spin;
+          if (flake.y > snowCanvas.height + 8) {
+            flake.y = -8;
+            flake.x = Math.random() * snowCanvas.width;
+          }
+          if (flake.round) {
+            snowCtx.fillStyle = "rgba(255,255,255,0.75)";
+            snowCtx.beginPath();
+            snowCtx.arc(flake.x, flake.y, flake.r * 0.45, 0, Math.PI * 2);
+            snowCtx.fill();
+          } else {
+            drawFlake(flake.x, flake.y, flake.r, flake.angle);
+          }
+        }
+        requestAnimationFrame(animateSnow);
+      }
 
       function getWorkingLines(idx) {
-        const ch = CHALLENGES[idx];
-        const copy = ch.lines.slice();
+        var challenge = CHALLENGES[idx];
+        var copy = challenge.lines.slice();
         if (appliedPatches[idx] !== undefined) {
-          copy[ch.bugLine] = ch.patches[appliedPatches[idx]];
+          copy[challenge.bugLine] = challenge.patches[appliedPatches[idx]];
         }
         return copy;
       }
 
+      function currentScore() {
+        var total = 0;
+        solvedSet.forEach(function (idx) { total += POINTS[idx]; });
+        return total;
+      }
+
+      function refreshHud() {
+        score = currentScore();
+        var percent = Math.round((solvedSet.size / CHALLENGES.length) * 100);
+        solvedCountEl.textContent = solvedSet.size + " / " + CHALLENGES.length;
+        scoreCountEl.textContent = String(score);
+        sleighFill.style.width = percent + "%";
+        sleighLabel.textContent = "🛷 " + percent + "%";
+        document.getElementById("finalScore").textContent = String(score);
+        document.getElementById("raffleScore").value = String(score);
+        document.getElementById("raffleSystems").value = String(solvedSet.size);
+        document.getElementById("completedOn").textContent = completedOn || "—";
+        if (solvedSet.size === CHALLENGES.length) {
+          openCertBtn.disabled = false;
+          openCertBtn.textContent = "🏆 View Certificate & Raffle";
+        } else {
+          openCertBtn.disabled = true;
+          openCertBtn.textContent = "🏆 Certificate locked";
+        }
+      }
+
       function renderLevelTabs() {
         levelBar.innerHTML = "";
-        CHALLENGES.forEach(function (ch, idx) {
-          const btn = document.createElement("button");
+        CHALLENGES.forEach(function (challenge, idx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "level-btn";
           if (idx === currentIdx) btn.classList.add("active");
           if (solvedSet.has(idx)) btn.classList.add("solved");
-          btn.textContent = (solvedSet.has(idx) ? "✓ " : "") + ch.title;
+          btn.textContent = (solvedSet.has(idx) ? "✓ " : "") + challenge.title;
           btn.onclick = function () {
             currentIdx = idx;
             selectedLine = null;
@@ -1071,28 +480,25 @@
       }
 
       function renderCode() {
-        const ch = CHALLENGES[currentIdx];
-        const lines = getWorkingLines(currentIdx);
-        challengeTitle.textContent = ch.title;
-        challengeBriefing.textContent = ch.briefing;
-
+        var challenge = CHALLENGES[currentIdx];
+        var lines = getWorkingLines(currentIdx);
+        challengeTitle.textContent = challenge.title;
+        challengeDiff.textContent = challenge.difficulty;
+        challengeBriefing.textContent = challenge.briefing;
         codeEditor.innerHTML = "";
         lines.forEach(function (lineText, idx) {
-          const row = document.createElement("div");
+          var row = document.createElement("div");
           row.className = "code-line";
           if (selectedLine === idx) row.classList.add("selected");
-          if (idx === ch.bugLine && appliedPatches[currentIdx] !== undefined) {
+          if (idx === challenge.bugLine && appliedPatches[currentIdx] !== undefined) {
             row.classList.add("patched");
           }
-
-          const numSpan = document.createElement("span");
+          var numSpan = document.createElement("span");
           numSpan.className = "line-num";
-          numSpan.textContent = idx + 1;
-
-          const textSpan = document.createElement("span");
+          numSpan.textContent = String(idx + 1);
+          var textSpan = document.createElement("span");
           textSpan.className = "line-text";
           textSpan.textContent = lineText;
-
           row.appendChild(numSpan);
           row.appendChild(textSpan);
           row.onclick = function () { selectLine(idx); };
@@ -1103,25 +509,30 @@
       function selectLine(lineIdx) {
         selectedLine = lineIdx;
         renderCode();
-        const ch = CHALLENGES[currentIdx];
+        var challenge = CHALLENGES[currentIdx];
         patchOptions.innerHTML = "";
-
-        if (lineIdx !== ch.bugLine) {
-          selectedLineLabel.textContent = "Line " + (lineIdx + 1) + " looks structurally sound. Try inspecting another line.";
+        if (lineIdx !== challenge.bugLine) {
+          selectedLineLabel.textContent = "Line " + (lineIdx + 1) + " looks structurally sound. Inspect another line.";
           return;
         }
-
-        selectedLineLabel.textContent = "Line " + (lineIdx + 1) + " flagged! Choose a patch candidate:";
-        ch.patches.forEach(function (patchStr, pIdx) {
-          const btn = document.createElement("button");
+        selectedLineLabel.textContent = "Line " + (lineIdx + 1) + " flagged. Choose a patch, then run diagnostics:";
+        challenge.patches.forEach(function (patchStr, patchIdx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
           btn.className = "option-btn";
-          if (appliedPatches[currentIdx] === pIdx) btn.classList.add("chosen");
+          if (appliedPatches[currentIdx] === patchIdx) btn.classList.add("chosen");
           btn.textContent = patchStr.trim();
           btn.onclick = function () {
-            appliedPatches[currentIdx] = pIdx;
+            appliedPatches[currentIdx] = patchIdx;
+            if (solvedSet.has(currentIdx)) {
+              solvedSet.delete(currentIdx);
+              if (solvedSet.size < CHALLENGES.length) completedOn = "";
+            }
             renderCode();
             selectLine(lineIdx);
-            logTerminal("Staged patch on Line " + (lineIdx + 1) + ". Click 'Run Diagnostics' to verify.", "pass", "");
+            refreshHud();
+            saveProgress();
+            logTerminal("Patch staged on line " + (lineIdx + 1) + ". Run diagnostics to see if it holds.", "pass", "");
           };
           patchOptions.appendChild(btn);
         });
@@ -1130,46 +541,121 @@
       function logTerminal(message, type, extraHtml) {
         terminalOutput.innerHTML =
           '<div class="terminal-title">North Pole Test Runner v24.12</div>' +
-          '<div class="' + (type === "pass" ? "log-pass" : "log-fail") + '">' + message + "</div>" +
+          '<div class="' + (type === "pass" ? "log-pass" : "log-fail") + '">' + escapeHtml(message) + "</div>" +
           extraHtml;
       }
 
-      document.getElementById("runTestsBtn").onclick = function () {
-        const ch = CHALLENGES[currentIdx];
-        const workingLines = getWorkingLines(currentIdx);
-        const result = ch.runTest(workingLines);
+      function openCertificate() {
+        if (solvedSet.size !== CHALLENGES.length) {
+          logTerminal("The certificate stays locked until all 7 systems are fixed by hand.", "fail", "");
+          return;
+        }
+        var typedName = document.getElementById("studentName").value.trim();
+        document.getElementById("certName").textContent = typedName || "the player";
+        certModal.classList.add("open");
+      }
 
+      function closeCertificate() {
+        certModal.classList.remove("open");
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentIdx: currentIdx,
+            appliedPatches: appliedPatches,
+            solved: Array.from(solvedSet),
+            completedOn: completedOn
+          }));
+        } catch (err) {
+          /* file:// pages sometimes block storage; the game still runs */
+        }
+      }
+
+      function loadProgress() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          currentIdx = data.currentIdx || 0;
+          appliedPatches = data.appliedPatches || {};
+          completedOn = data.completedOn || "";
+          (data.solved || []).forEach(function (idx) { solvedSet.add(idx); });
+        } catch (err) {
+          solvedSet = new Set();
+          appliedPatches = {};
+        }
+      }
+
+      document.getElementById("runTestsBtn").onclick = function () {
+        var challenge = CHALLENGES[currentIdx];
+        var result;
+        try {
+          result = challenge.runTest(getWorkingLines(currentIdx));
+        } catch (err) {
+          logTerminal("Diagnostics crashed: " + err.message, "fail", '<div class="log-note">That patch made the code throw. Try another line.</div>');
+          return;
+        }
         if (result.pass) {
-          if (!solvedSet.has(currentIdx)) {
-            solvedSet.add(currentIdx);
-            streak += 1;
-            score += 100 + streak * 25;
-            solvedCountEl.textContent = solvedSet.size + " / " + CHALLENGES.length;
-            scoreCountEl.textContent = score;
+          var firstClear = !solvedSet.has(currentIdx);
+          solvedSet.add(currentIdx);
+          if (solvedSet.size === CHALLENGES.length && !completedOn) {
+            completedOn = new Date().toLocaleDateString("en-US", {
+              month: "long",
+              day: "numeric",
+              year: "numeric"
+            });
+            celebrationOn = true;
+            seedSnow();
           }
+          refreshHud();
           renderLevelTabs();
-          logTerminal(
-            "[PASS] " + ch.title + " verified! Expected: " + result.expected + " | Actual: " + result.actual,
-            "pass",
-            '<div style="color:#b7e4c7;margin-top:6px;">Streak x' + streak + '! Select the next subsystem tab above to continue.</div>'
-          );
+          saveProgress();
+          var extra = '<div class="log-note">+' + POINTS[currentIdx] + " points. Open the next subsystem tab to keep going.</div>";
+          if (solvedSet.size === CHALLENGES.length) {
+            extra += '<div class="log-note">All seven systems are patched. Your certificate and raffle are unlocked.</div>';
+          }
+          logTerminal("[PASS] " + challenge.title + " — expected " + result.expected + " | actual " + result.actual, "pass", extra);
+          if (firstClear && solvedSet.size === CHALLENGES.length) openCertificate();
         } else {
-          streak = 0;
-          logTerminal(
-            "[FAIL] Test mismatch — Expected: " + result.expected + " | Actual: " + result.actual,
-            "fail",
-            '<div style="color:#95d5b2;">Click the buggy line in the code panel to stage a fix.</div>'
-          );
+          if (solvedSet.has(currentIdx)) solvedSet.delete(currentIdx);
+          refreshHud();
+          saveProgress();
+          logTerminal("[FAIL] Expected " + result.expected + " | actual " + result.actual, "fail", '<div class="log-note">Click the buggy line and stage a different patch.</div>');
         }
       };
 
       document.getElementById("hintBtn").onclick = function () {
-        const ch = CHALLENGES[currentIdx];
-        logTerminal(
-          "Bernard the Head Elf inspects " + ch.title + ":",
-          "pass",
-          '<div class="log-hint">&#129501; "' + ch.hint + '"</div>'
-        );
+        var challenge = CHALLENGES[currentIdx];
+        logTerminal("Bernard inspects " + challenge.title + ":", "pass", '<div class="log-hint">"' + escapeHtml(challenge.hint) + '"</div>');
+      };
+
+      openCertBtn.onclick = openCertificate;
+      document.getElementById("closeCertBtn").onclick = closeCertificate;
+      document.getElementById("backToGameBtn").onclick = closeCertificate;
+      document.getElementById("printCertBtn").onclick = function () { window.print(); };
+      certModal.addEventListener("click", function (event) {
+        if (event.target === certModal) closeCertificate();
+      });
+
+      document.getElementById("studentName").addEventListener("input", function () {
+        document.getElementById("certName").textContent = this.value.trim() || "the player";
+      });
+
+      document.getElementById("restartBtn").onclick = function () {
+        if (!window.confirm("Clear every patch and start the workshop over?")) return;
+        currentIdx = 0;
+        selectedLine = null;
+        appliedPatches = {};
+        solvedSet = new Set();
+        completedOn = "";
+        celebrationOn = false;
+        closeCertificate();
+        refreshHud();
+        renderAll();
+        seedSnow();
+        saveProgress();
+        logTerminal("Workshop reset. The bugs are back — fix them yourself.", "pass", "");
       };
 
       function renderAll() {
@@ -1177,206 +663,21 @@
         renderCode();
         selectedLineLabel.textContent = "Select a line on the left to view patch candidates.";
         patchOptions.innerHTML = "";
+        refreshHud();
       }
 
-      /* Self-Contained QR Matrix + Barcode Renderer */
-      const flyerModal = document.getElementById("flyerModal");
-      const shareUrlInput = document.getElementById("shareUrlInput");
-      const qrCanvas = document.getElementById("qrCanvas");
-      const barcodeCanvas = document.getElementById("barcodeCanvas");
+      window.addEventListener("resize", function () {
+        buildLights();
+        resizeSnow();
+      });
 
-      function drawFinderPattern(ctx, ox, oy, tile) {
-        ctx.fillStyle = "#092418";
-        ctx.fillRect(ox, oy, tile * 7, tile * 7);
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(ox + tile, oy + tile, tile * 5, tile * 5);
-        ctx.fillStyle = "#092418";
-        ctx.fillRect(ox + tile * 2, oy + tile * 2, tile * 3, tile * 3);
-      }
-
-      function drawCodes() {
-        const url = shareUrlInput.value.trim() || "https://24pin.tech/";
-        const qCtx = qrCanvas.getContext("2d");
-        qCtx.fillStyle = "#ffffff";
-        qCtx.fillRect(0, 0, 150, 150);
-
-        const size = 21;
-        const tile = 6;
-        const offset = 12;
-        let seed = 5381;
-        for (let i = 0; i < url.length; i++) {
-          seed = ((seed << 5) + seed) ^ url.charCodeAt(i);
-        }
-
-        for (let r = 0; r < size; r++) {
-          for (let c = 0; c < size; c++) {
-            const bit = ((seed >>> ((r + c) % 24)) ^ (r * 13 + c * 7)) & 1;
-            qCtx.fillStyle = bit ? "#092418" : "#ffffff";
-            qCtx.fillRect(offset + c * tile, offset + r * tile, tile, tile);
-          }
-        }
-        drawFinderPattern(qCtx, offset, offset, tile);
-        drawFinderPattern(qCtx, offset + 14 * tile, offset, tile);
-        drawFinderPattern(qCtx, offset, offset + 14 * tile, tile);
-
-        const bCtx = barcodeCanvas.getContext("2d");
-        bCtx.fillStyle = "#ffffff";
-        bCtx.fillRect(0, 0, 210, 90);
-        let x = 14;
-        bCtx.fillStyle = "#092418";
-        bCtx.fillRect(x, 10, 3, 68);
-        bCtx.fillRect(x + 5, 10, 2, 68);
-        x += 11;
-
-        for (let i = 0; i < 34; i++) {
-          const bit = ((seed >>> (i % 24)) ^ (i * 7)) & 3;
-          const w = bit === 0 ? 2 : bit === 1 ? 4 : bit === 2 ? 3 : 1;
-          bCtx.fillStyle = i % 5 === 0 ? "#d62828" : "#092418";
-          bCtx.fillRect(x, 10, w, 68);
-          x += w + (bit % 2 === 0 ? 2 : 3);
-          if (x > 188) break;
-        }
-        bCtx.fillStyle = "#092418";
-        bCtx.fillRect(191, 10, 2, 68);
-        bCtx.fillRect(196, 10, 3, 68);
-      }
-
-      document.getElementById("openFlyerBtn").onclick = function () {
-        flyerModal.classList.add("open");
-        drawCodes();
-      };
-
-      document.getElementById("closeFlyerBtn").onclick = function () {
-        flyerModal.classList.remove("open");
-      };
-
-      shareUrlInput.oninput = drawCodes;
-
-      document.getElementById("printPosterBtn").onclick = function () {
-        window.print();
-      };
-
-      document.getElementById("downloadPngBtn").onclick = function () {
-        const exportCanvas = document.createElement("canvas");
-        exportCanvas.width = 520;
-        exportCanvas.height = 300;
-        const ctx = exportCanvas.getContext("2d");
-
-        ctx.fillStyle = "#fffdf9";
-        ctx.fillRect(0, 0, 520, 300);
-        ctx.strokeStyle = "#d62828";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(8, 8, 504, 284);
-
-        ctx.fillStyle = "#b91c1c";
-        ctx.font = "bold 22px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("SANTA'S CODE WORKSHOP: BUG HUNT", 260, 44);
-
-        ctx.drawImage(qrCanvas, 55, 68, 145, 145);
-        ctx.drawImage(barcodeCanvas, 235, 92, 225, 95);
-
-        ctx.fillStyle = "#1f2937";
-        ctx.font = "bold 14px sans-serif";
-        ctx.fillText(shareUrlInput.value.trim() || "https://24pin.tech/", 260, 242);
-
-        ctx.fillStyle = "#b91c1c";
-        ctx.font = "bold 13px sans-serif";
-        ctx.fillText("Need your device fix? Go to 24pin.tech!", 260, 270);
-
-        const link = document.createElement("a");
-        link.download = "santas-bug-hunt-barcode.png";
-        link.href = exportCanvas.toDataURL("image/png");
-        link.click();
-      };
-
+      buildLights();
+      loadProgress();
+      if (solvedSet.size === CHALLENGES.length) celebrationOn = true;
+      seedSnow();
+      animateSnow();
       renderAll();
     })();
   </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>Santa's Workshop Code Debugger</title>
-  <style>
-    body { font-family: sans-serif; background: #0f172a; color: #fff; text-align: center; margin: 40px; }
-    .card { background: #1e293b; padding: 20px; border-radius: 8px; max-width: 500px; margin: 0 auto; }
-    button { background: #22c55e; color: white; border: none; padding: 10px 20px; font-size: 16px; border-radius: 5px; cursor: pointer; margin: 5px; }
-    button:hover { background: #16a34a; }
-    .secondary-btn { background: #475569; }
-    .secondary-btn:hover { background: #334155; }
-    
-    /* Certificate / Modal Styling */
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; }
-    .modal-content { background: #fff; color: #333; padding: 30px; border-radius: 12px; border: 4px double #dc2626; max-width: 450px; text-align: center; }
-    .modal-content h2 { color: #dc2626; margin-top: 0; }
-  </style>
-</head>
-<body>
-
-  <div class="card">
-    <h1>🎄 Santa's Workshop Debugger 🎄</h1>
-    <p>Score: <span id="score">0</span> / 100 PTS</p>
-    <p id="status-text">Click "Solve Bug" to complete the workshop challenges!</p>
-    
-    <button id="solve-btn" onclick="solveBug()">Solve Bug (+25 PTS)</button>
-    <button class="secondary-btn" onclick="resetGame()">Restart Game</button>
-  </div>
-
-  <!-- Completion Certificate Modal -->
-  <div id="cert-modal" class="modal">
-    <div class="modal-content">
-      <h2>🎄 Certificate of Completion 🎄</h2>
-      <p><em>Santa's Workshop Code Debugger</em></p>
-      <p>This certifies that the player has successfully identified and fixed all bugs in Santa's code!</p>
-      <hr>
-      <p>🏆 <strong>Final Status:</strong> Master Elf Developer</p>
-      <p>⭐ <strong>Score:</strong> <span id="final-score">100</span> / 100 PTS</p>
-      <hr>
-      <button onclick="closeModal()">Back to Game</button>
-      <button style="background:#dc2626;" onclick="resetGame()">Play Again</button>
-    </div>
-  </div>
-
-  <script>
-    // 1. Initial State Definition
-    let score = 0;
-    const maxScore = 100;
-
-    // 2. Main Action Function
-    function solveBug() {
-      if (score < maxScore) {
-        score += 25;
-        document.getElementById('score').textContent = score;
-
-        if (score >= maxScore) {
-          document.getElementById('status-text').textContent = "All bugs fixed! Great job!";
-          showCertificate();
-        }
-      }
-    }
-
-    // 3. Show Modal Function
-    function showCertificate() {
-      document.getElementById('final-score').textContent = score;
-      document.getElementById('cert-modal').style.display = 'flex';
-    }
-
-    function closeModal() {
-      document.getElementById('cert-modal').style.display = 'none';
-    }
-
-    // 4. Reset Function (Makes the game replayable unlimited times)
-    function resetGame() {
-      score = 0;
-      document.getElementById('score').textContent = score;
-      document.getElementById('status-text').textContent = "Click \"Solve Bug\" to complete the workshop challenges!";
-      document.getElementById('solve-btn').disabled = false;
-      closeModal();
-    }
-  </script>
-
 </body>
 </html>
