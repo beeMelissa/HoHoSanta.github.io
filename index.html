@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Santa's Workshop Code Debugger</title>
+  <title>Santa's Workshop Challenge</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,8 +24,8 @@
   <div class="app-container">
     <header>
       <div class="brand">
-        <h1>🎅 Santa's Code Workshop: Bug Hunt</h1>
-        <p>Click the buggy line, choose a patch, and run diagnostics yourself.</p>
+        <h1>🎅 Santa's Workshop Challenge</h1>
+        <p>Fix the broken systems and ace the workshop quizzes to earn your certificate.</p>
       </div>
       <div class="hud">
         <div class="stat-pill">Systems Fixed: <span id="solvedCount">0 / 7</span></div>
@@ -49,12 +49,20 @@
         </div>
         <p class="briefing" id="challengeBriefing"></p>
         <div class="code-editor" id="codeEditor"></div>
-        <p class="instruction-tip">Click a line that looks wrong. Only the real bug offers patch choices.</p>
+        <div class="quiz-card" id="quizCard" style="display: none;">
+          <div class="quiz-qmeta">
+            <span class="quiz-qnum" id="quizQnum">Question 1 of 1</span>
+            <span class="quiz-topic" id="quizTopic"></span>
+          </div>
+          <p class="quiz-question" id="quizQuestion"></p>
+          <p class="quiz-note" id="quizNote"></p>
+        </div>
+        <p class="instruction-tip" id="instructionTip">Click a line that looks wrong. Only the real bug offers patch choices.</p>
       </section>
 
       <section class="panel">
         <div class="panel-header">
-          <h2>Patch Workbench</h2>
+          <h2 id="workbenchTitle">Patch Workbench</h2>
         </div>
         <div class="patch-box">
           <h3 id="selectedLineLabel">Select a line on the left to view patch candidates.</h3>
@@ -77,8 +85,8 @@
       <button class="close-modal" id="closeCertBtn" type="button" aria-label="Close">&times;</button>
       <div id="certificateFrame" class="certificate-frame">
         <h2>🎄 Certificate of Completion 🎄</h2>
-        <p class="certificate-subtitle">Santa's Workshop Code Debugger</p>
-        <p>This certifies that <strong id="certName">the player</strong> found and fixed every bug in Santa's code.</p>
+        <p class="certificate-subtitle">Santa's Workshop Challenge</p>
+        <p>This certifies that <strong id="certName">the player</strong> completed all 7 stations of Santa's Workshop — fixing every bug and answering every quiz.</p>
         <div class="cert-stats-box">
           <p>🏆 <strong>Final Status:</strong> Master Elf Developer</p>
           <p>⭐ <strong>Score:</strong> <span id="finalScore">0</span> / 100 PTS</p>
@@ -126,10 +134,13 @@
     (function () {
       var BULB_COLORS = ["#e63946", "#fcbf49", "#2dc653", "#f8f9fa", "#ff8fab"];
       var POINTS = [15, 15, 14, 14, 14, 14, 14];
-      var STORAGE_KEY = "santas-workshop-bug-hunt";
+      var PENALTY = 2;
+      var MIN_POINTS = 4;
+      var STORAGE_KEY = "santas-workshop-challenge-v2";
 
       var CHALLENGES = [
         {
+          type: "code",
           title: "1. Sleigh Route Optimizer",
           difficulty: "Medium",
           briefing: "Calculates total miles across Santa's rooftop stops. Currently crashes or returns NaN on the final stop.",
@@ -155,73 +166,190 @@
           }
         },
         {
-          title: "2. Naughty / Nice Sorter",
+          type: "quiz",
+          title: "2. 24PinTech Quiz: About Us",
+          topic: "24pin.tech",
           difficulty: "Easy",
-          briefing: "Checks a child's status flag. Right now, every single child is being marked Nice.",
-          lines: [
-            "function checkListStatus(child) {",
-            "  if (child.status = 'nice') {",
-            "    return 'Deliver Gift';",
-            "  }",
-            "  return 'Coal Stocking';",
-            "}"
-          ],
-          bugLine: 1,
-          patches: [
-            "  if (child.status === 'nice') {",
-            "  if (child.status != 'nice') {",
-            "  if (child.status = 'coal') {"
-          ],
-          hint: "A single = assigns the value 'nice' instead of comparing with ===.",
-          runTest: function (currentLines) {
-            var actual = invoke(currentLines, [{ status: "naughty" }]);
-            return { pass: actual === "Coal Stocking", expected: "'Coal Stocking'", actual: "'" + actual + "'" };
-          }
+          briefing: "Bernard is manning the front desk. Answer 6 questions about 24pin.tech to get the service counter running again.",
+          questions: [
+            {
+              q: "What does 24pin.tech fix?",
+              options: [
+                "Only the laptops in the MHS computer lab",
+                "Computers, laptops, phones, tablets and game consoles",
+                "Internet plans and cable boxes",
+                "Bicycles and skateboards"
+              ],
+              answer: 1,
+              hint: "The home page splits the repairs into phones/tablets, desktops (PC & Mac), laptops, and 'other unique devices' like game consoles.",
+              explain: "24PinTech repairs phones, tablets, laptops, desktops and game consoles — and the repair labor is free."
+            },
+            {
+              q: "When did 24pin.tech start?",
+              options: ["2015", "2017", "2020", "2023"],
+              answer: 1,
+              hint: "Check the Hall of Fame — the earliest award winners listed are from which year?",
+              explain: "24PinTech began as a small student club, and its Hall of Fame lists SkillsUSA winners going back to 2017."
+            },
+            {
+              q: "Where is the 24PinTech service department?",
+              options: [
+                "Room 118 at Maricopa High School",
+                "Room 118 at the MUSD district office",
+                "The main office in the Pinal County building",
+                "A storefront on Maricopa's main street"
+              ],
+              answer: 0,
+              hint: "Look for LOCAL SERVICE on the home page — it names a room number and a teacher.",
+              explain: "The service department sits in room 118, in Mr. Chamberlain's room at Maricopa High School."
+            },
+            {
+              q: "Who is the teacher behind 24PinTech?",
+              options: ["Tyler Griego", "Georgia Nickens", "Brad Chamberlain", "Nick Perez"],
+              answer: 2,
+              hint: "Check the team page — his name is listed under CEO & Founder.",
+              explain: "CTE teacher Brad Chamberlain founded 24PinTech and still runs the program today."
+            },
+            {
+              q: "How much do you pay for a repair?",
+              options: [
+                "Nothing at all — every part is free too",
+                "Only for the replacement part you need",
+                "A flat $50 labor fee per repair",
+                "Whatever the technician decides to charge"
+              ],
+              answer: 1,
+              hint: "The home page says FREE IS GOOD: the only thing you pay for is the replacement part.",
+              explain: "Diagnosing and fixing is free. If a part is needed, you buy it and the student techs install it."
+            },
+            {
+              q: "How did 24pin.tech get its start?",
+              options: [
+                "It began as a small club of students that wrote a business plan",
+                "A local company donated a repair shop to the school",
+                "The state of Arizona started the program",
+                "A local business sponsored the team"
+              ],
+              answer: 0,
+              hint: "Mr. Chamberlain told a group of students to write a business plan if they wanted to work in IT.",
+              explain: "24PinTech started as a club of about 10 students who wrote a business plan — then built a real company around it."
+            }
+          ]
         },
         {
-          title: "3. Gift Wrapping Inventory",
+          type: "quiz",
+          title: "3. North Pole Trivia: Christmas",
+          topic: "Christmas",
           difficulty: "Easy",
-          briefing: "Adds barcode sticker counts from scanner strings, but '15' + '5' is producing '155' instead of 20.",
-          lines: [
-            "function sumScannedBoxes(scanA, scanB) {",
-            "  return scanA + scanB;",
-            "}"
-          ],
-          bugLine: 1,
-          patches: [
-            "  return String(scanA) + String(scanB);",
-            "  return Number(scanA) + Number(scanB);",
-            "  return scanA + scanB + 0;"
-          ],
-          hint: "Scanner values arrive as strings. The + operator concatenates strings, so wrap each value in Number() before adding.",
-          runTest: function (currentLines) {
-            var actual = invoke(currentLines, ["15", "5"]);
-            return { pass: actual === 20, expected: "20", actual: JSON.stringify(actual) };
-          }
+          briefing: "The workshop radio only plays trivia this year. Answer 6 Christmas questions to restore the signal.",
+          questions: [
+            {
+              q: "Which one of these names is one of Rudolph's siblings?",
+              options: ["Vixen", "Frosty", "Snow Miser", "Heat Miser"],
+              answer: 0,
+              hint: "Santa's original eight are Dasher, Dancer, Prancer, Comet, Cupid, Donner, Blitzen — and one more.",
+              explain: "Vixen is one of Santa's original eight reindeer, who welcome Rudolph onto the sleigh."
+            },
+            {
+              q: "The modern Christmas holiday — tree, gifts and Santa — grew out of which country?",
+              options: ["Germany", "Mexico", "Japan", "Canada"],
+              answer: 0,
+              hint: "The decorated tree tradition starts there in the 1500s.",
+              explain: "16th-century Germany is credited with the modern Christmas tree and gift-giving traditions that spread to America with immigrants."
+            },
+            {
+              q: "Which Netflix Christmas movie with Kurt Russell as Santa was the big Christmas hit of 2018?",
+              options: ["A Christmas Story", "Elf", "The Polar Express", "The Christmas Chronicles"],
+              answer: 3,
+              hint: "It landed on Netflix in November of that year and became the most-watched Christmas film on the platform.",
+              explain: "Netflix's The Christmas Chronicles (Kurt Russell as Santa) arrived November 22, 2018 and became the most-watched Christmas film on Netflix."
+            },
+            {
+              q: "How many reindeer pull Santa's sleigh?",
+              options: ["6", "8", "9", "12"],
+              answer: 2,
+              hint: "Count the original eight, then add the red-nosed one who joined in 1939.",
+              explain: "Nine in total: Dasher, Dancer, Prancer, Vixen, Comet, Cupid, Donner and Blitzen — plus Rudolph."
+            },
+            {
+              q: "In the United Kingdom, what is Boxing Day?",
+              options: ["December 26", "December 24", "January 1", "The first Monday of January"],
+              answer: 0,
+              hint: "It is the day right after Christmas Day.",
+              explain: "Boxing Day is December 26 in the UK — the day after Christmas Day."
+            },
+            {
+              q: "Which classic Christmas song opens with 'Chestnuts roasting on an open fire'?",
+              options: ["The Christmas Song", "White Christmas", "Jingle Bells", "Winter Wonderland"],
+              answer: 0,
+              hint: "Nat King Cole made it famous, and it is also called by that opening line.",
+              explain: "That is 'The Christmas Song' (Chestnuts Roasting on an Open Fire), made famous by Nat King Cole."
+            }
+          ]
         },
         {
-          title: "4. Reindeer Stamina Calculator",
+          type: "quiz",
+          title: "4. 24PinTech Quiz: Hall of Fame",
+          topic: "24pin.tech",
           difficulty: "Medium",
-          briefing: "Recursively sums energy boosts down to 1, but always returns undefined.",
-          lines: [
-            "function staminaBoost(level) {",
-            "  if (level <= 1) return 1;",
-            "  staminaBoost(level - 1) + level;",
-            "}"
-          ],
-          bugLine: 2,
-          patches: [
-            "  return staminaBoost(level - 1) + level;",
-            "  return staminaBoost(level) + level;",
-            "  staminaBoost(level + 1) + level;"
-          ],
-          hint: "The recursive step computes the sum but forgets the return keyword.",
-          runTest: function (currentLines) {
-            var actual = invoke(currentLines, [4]);
-            return { pass: actual === 10, expected: "10", actual: String(actual) };
-          }
+          briefing: "The trophy case needs its story back. Answer 6 questions about 24PinTech's crew, awards and storefront.",
+          questions: [
+            {
+              q: "Which competition do most 24PinTech Hall of Fame winners earn medals in?",
+              options: ["SkillsUSA", "Robotics", "DECA", "FFA"],
+              answer: 0,
+              hint: "The Hall of Fame is covered in Arizona State and National medals from one organization.",
+              explain: "The Hall of Fame is stacked with SkillsUSA Arizona State and National medals."
+            },
+            {
+              q: "In what year was Brad Chamberlain named Arizona's Career and Technical Education Teacher of the Year?",
+              options: ["2018", "2020", "2022", "2024"],
+              answer: 2,
+              hint: "He is listed in the Hall of Fame for that award.",
+              explain: "Chamberlain — the founder of 24PinTech — was named AZ CTE Teacher of the Year for 2022."
+            },
+            {
+              q: "Which 24PinTech graduate built the 24pin.tech website?",
+              options: ["Georgia Nickens", "Tyler Griego", "Vinnie Latona", "Nathan Shearer"],
+              answer: 1,
+              hint: "He graduated from MHS in 2019 and also won a Web Design medal at SkillsUSA.",
+              explain: "The site was built by 2019 MHS graduate Tyler Griego — and the students still build and maintain everything themselves."
+            },
+            {
+              q: "Two 24PinTech students were named in the InMaricopa Senior Spotlight. Who were they?",
+              options: [
+                "Georgia Nickens and Dominick Miszewski",
+                "Ashton Owen and Alexander Grace",
+                "Nathan Shearer and Lorena Castro",
+                "Kaden Durovka and Brody Reed"
+              ],
+              answer: 0,
+              hint: "Their spotlight reflections are linked right on the home page.",
+              explain: "Georgia Nickens and Dominick Miszewski reflected on their high school experience in the InMaricopa Senior Spotlight."
+            },
+            {
+              q: "Which nonprofit donates refurbished tech that 24PinTech sells in its store?",
+              options: ["Goodwill", "The Salvation Army", "AZStRUT", "Maricopa United Way"],
+              answer: 2,
+              hint: "Its name ends in UT and it supports Arizona's technical education.",
+              explain: "Store items are donated by students or AZStRUT, a nonprofit that supports Arizona's technical education."
+            },
+            {
+              q: "How do you submit a work order for a repair?",
+              options: [
+                "At the MUSD district office",
+                "On the 24PinTech Store page",
+                "At service.24pin.tech",
+                "By mailing a paper form to MHS"
+              ],
+              answer: 2,
+              hint: "The home page's 'Submit a Work Order' button sends you there.",
+              explain: "The 'Submit a Work Order' button on the home page drops you at service.24pin.tech."
+            }
+          ]
         },
         {
+          type: "code",
           title: "5. Chimney Drop Coordinates",
           difficulty: "Tricky",
           briefing: "Removes blocked chimneys ('snowed') from the route list, but skips adjacent blocked entries.",
@@ -250,6 +378,7 @@
           }
         },
         {
+          type: "code",
           title: "6. North Pole Shift Scheduler",
           difficulty: "Tricky",
           briefing: "Wraps negative timezone offsets into a 24-hour clock (0-23), but -3 returns -3 instead of 21.",
@@ -272,6 +401,7 @@
           }
         },
         {
+          type: "code",
           title: "7. Hot Cocoa Thermal Regulator",
           difficulty: "Easy",
           briefing: "Turns on the heater when vat temp drops below 65C, but it is heating boiling vats instead.",
@@ -306,6 +436,7 @@
       var selectedLine = null;
       var appliedPatches = {};
       var solvedSet = new Set();
+      var quizProgress = {};
       var score = 0;
       var completedOn = "";
       var celebrationOn = false;
@@ -315,6 +446,13 @@
       var challengeDiff = document.getElementById("challengeDiff");
       var challengeBriefing = document.getElementById("challengeBriefing");
       var codeEditor = document.getElementById("codeEditor");
+      var quizCard = document.getElementById("quizCard");
+      var quizQnum = document.getElementById("quizQnum");
+      var quizTopic = document.getElementById("quizTopic");
+      var quizQuestion = document.getElementById("quizQuestion");
+      var quizNote = document.getElementById("quizNote");
+      var instructionTip = document.getElementById("instructionTip");
+      var workbenchTitle = document.getElementById("workbenchTitle");
       var selectedLineLabel = document.getElementById("selectedLineLabel");
       var patchOptions = document.getElementById("patchOptions");
       var terminalOutput = document.getElementById("terminalOutput");
@@ -324,6 +462,7 @@
       var sleighLabel = document.getElementById("sleighLabel");
       var openCertBtn = document.getElementById("openCertBtn");
       var certModal = document.getElementById("certModal");
+      var runTestsBtn = document.getElementById("runTestsBtn");
       var snowCanvas = document.getElementById("snowCanvas");
       var snowCtx = snowCanvas.getContext("2d");
       var flakes = [];
@@ -435,9 +574,27 @@
         return copy;
       }
 
+      function getQuizState(idx) {
+        if (!quizProgress[idx]) {
+          quizProgress[idx] = { q: 0, wrong: 0, wrongOpts: [], selected: null };
+        }
+        var state = quizProgress[idx];
+        if (!Array.isArray(state.wrongOpts)) state.wrongOpts = [];
+        return state;
+      }
+
+      function effectivePoints(idx) {
+        var base = POINTS[idx];
+        var challenge = CHALLENGES[idx];
+        if (challenge.type !== "quiz") return base;
+        var state = quizProgress[idx];
+        if (!state) return base;
+        return Math.max(MIN_POINTS, base - PENALTY * (state.wrong || 0));
+      }
+
       function currentScore() {
         var total = 0;
-        solvedSet.forEach(function (idx) { total += POINTS[idx]; });
+        solvedSet.forEach(function (idx) { total += effectivePoints(idx); });
         return total;
       }
 
@@ -469,7 +626,10 @@
           btn.className = "level-btn";
           if (idx === currentIdx) btn.classList.add("active");
           if (solvedSet.has(idx)) btn.classList.add("solved");
-          btn.textContent = (solvedSet.has(idx) ? "✓ " : "") + challenge.title;
+          btn.textContent =
+            (solvedSet.has(idx) ? "✓ " : "") +
+            (challenge.type === "quiz" ? "❓ " : "") +
+            challenge.title;
           btn.onclick = function () {
             currentIdx = idx;
             selectedLine = null;
@@ -479,36 +639,38 @@
         });
       }
 
-      function renderCode() {
-        var challenge = CHALLENGES[currentIdx];
-        var lines = getWorkingLines(currentIdx);
-        challengeTitle.textContent = challenge.title;
-        challengeDiff.textContent = challenge.difficulty;
-        challengeBriefing.textContent = challenge.briefing;
+      function renderCodeChallenge(challenge, idx) {
+        codeEditor.style.display = "block";
+        quizCard.style.display = "none";
+        workbenchTitle.textContent = "Patch Workbench";
+        instructionTip.textContent = "Click a line that looks wrong. Only the real bug offers patch choices.";
+        runTestsBtn.textContent = "▶ Run Diagnostics";
+
+        var lines = getWorkingLines(idx);
         codeEditor.innerHTML = "";
-        lines.forEach(function (lineText, idx) {
+        lines.forEach(function (lineText, lineIdx) {
           var row = document.createElement("div");
           row.className = "code-line";
-          if (selectedLine === idx) row.classList.add("selected");
-          if (idx === challenge.bugLine && appliedPatches[currentIdx] !== undefined) {
+          if (selectedLine === lineIdx) row.classList.add("selected");
+          if (lineIdx === challenge.bugLine && appliedPatches[idx] !== undefined) {
             row.classList.add("patched");
           }
           var numSpan = document.createElement("span");
           numSpan.className = "line-num";
-          numSpan.textContent = String(idx + 1);
+          numSpan.textContent = String(lineIdx + 1);
           var textSpan = document.createElement("span");
           textSpan.className = "line-text";
           textSpan.textContent = lineText;
           row.appendChild(numSpan);
           row.appendChild(textSpan);
-          row.onclick = function () { selectLine(idx); };
+          row.onclick = function () { selectLine(lineIdx); };
           codeEditor.appendChild(row);
         });
       }
 
       function selectLine(lineIdx) {
         selectedLine = lineIdx;
-        renderCode();
+        renderCodeChallenge(CHALLENGES[currentIdx], currentIdx);
         var challenge = CHALLENGES[currentIdx];
         patchOptions.innerHTML = "";
         if (lineIdx !== challenge.bugLine) {
@@ -528,11 +690,59 @@
               solvedSet.delete(currentIdx);
               if (solvedSet.size < CHALLENGES.length) completedOn = "";
             }
-            renderCode();
+            renderCodeChallenge(challenge, currentIdx);
             selectLine(lineIdx);
             refreshHud();
             saveProgress();
             logTerminal("Patch staged on line " + (lineIdx + 1) + ". Run diagnostics to see if it holds.", "pass", "");
+          };
+          patchOptions.appendChild(btn);
+        });
+      }
+
+      function renderQuizChallenge(challenge, idx) {
+        codeEditor.style.display = "none";
+        quizCard.style.display = "block";
+        workbenchTitle.textContent = "Answer Bench";
+        instructionTip.textContent = "Pick the best answer on the right, then submit it. Wrong answers cost " + PENALTY + " points.";
+        runTestsBtn.textContent = "✔ Submit Answer";
+
+        var state = getQuizState(idx);
+        var total = challenge.questions.length;
+
+        if (state.q >= total) {
+          quizQnum.textContent = "Station complete";
+          quizTopic.textContent = challenge.topic;
+          quizQuestion.textContent = "All " + total + " questions answered correctly. This system is running again!";
+          quizNote.textContent = "You earned " + effectivePoints(idx) + " points here. Pick another station to keep going.";
+          selectedLineLabel.textContent = "This station is complete.";
+          patchOptions.innerHTML = "";
+          return;
+        }
+
+        var question = challenge.questions[state.q];
+        quizQnum.textContent = "Question " + (state.q + 1) + " of " + total;
+        quizTopic.textContent = challenge.topic;
+        quizQuestion.textContent = question.q;
+        quizNote.textContent = "Wrong answers cost " + PENALTY + " points each.";
+        selectedLineLabel.textContent = "Choose the best answer for question " + (state.q + 1) + ":";
+
+        patchOptions.innerHTML = "";
+        question.options.forEach(function (optionText, optionIdx) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn quiz-opt";
+          var locked = state.wrongOpts.indexOf(optionIdx) !== -1;
+          if (locked) {
+            btn.classList.add("wrong");
+            btn.disabled = true;
+          }
+          if (state.selected === optionIdx) btn.classList.add("chosen");
+          btn.textContent = String.fromCharCode(65 + optionIdx) + ". " + optionText;
+          btn.onclick = function () {
+            if (locked) return;
+            state.selected = optionIdx;
+            renderQuizChallenge(challenge, idx);
           };
           patchOptions.appendChild(btn);
         });
@@ -543,6 +753,85 @@
           '<div class="terminal-title">North Pole Test Runner v24.12</div>' +
           '<div class="' + (type === "pass" ? "log-pass" : "log-fail") + '">' + escapeHtml(message) + "</div>" +
           extraHtml;
+      }
+
+      function markSolved(idx) {
+        var firstClear = !solvedSet.has(idx);
+        solvedSet.add(idx);
+        if (solvedSet.size === CHALLENGES.length && !completedOn) {
+          completedOn = new Date().toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          });
+          celebrationOn = true;
+          seedSnow();
+        }
+        return firstClear;
+      }
+
+      function submitQuizAnswer() {
+        var challenge = CHALLENGES[currentIdx];
+        var state = getQuizState(currentIdx);
+        if (state.q >= challenge.questions.length) {
+          logTerminal("This station is already complete. Pick another tab to keep going.", "pass", "");
+          return;
+        }
+        var question = challenge.questions[state.q];
+        if (state.selected === null || state.selected === undefined) {
+          logTerminal("[WAIT] Pick an answer on the right before submitting.", "fail", "");
+          return;
+        }
+        var chosen = state.selected;
+        if (chosen === question.answer) {
+          state.q += 1;
+          state.wrongOpts = [];
+          state.selected = null;
+          if (state.q >= challenge.questions.length) {
+            var pts = effectivePoints(currentIdx);
+            markSolved(currentIdx);
+            refreshHud();
+            renderLevelTabs();
+            saveProgress();
+            logTerminal(
+              "[PASS] " + question.q + " — correct!",
+              "pass",
+              '<div class="log-note">' + escapeHtml(question.explain) + "</div>" +
+              '<div class="log-note">+' + pts + " points. All questions cleared — this system is fixed.</div>"
+            );
+            renderQuizChallenge(challenge, currentIdx);
+            if (solvedSet.size === CHALLENGES.length) {
+              logTerminal(
+                "[PASS] All seven stations are complete.",
+                "pass",
+                '<div class="log-note">' + escapeHtml(question.explain) + "</div>" +
+                '<div class="log-note">Your certificate and raffle are unlocked.</div>'
+              );
+              openCertificate();
+            }
+            return;
+          }
+          saveProgress();
+          logTerminal(
+            "[PASS] " + question.q + " — correct!",
+            "pass",
+            '<div class="log-note">' + escapeHtml(question.explain) + "</div>" +
+            '<div class="log-note">Next question is ready.</div>'
+          );
+          renderQuizChallenge(challenge, currentIdx);
+        } else {
+          state.wrong = (state.wrong || 0) + 1;
+          state.wrongOpts.push(chosen);
+          state.selected = null;
+          refreshHud();
+          saveProgress();
+          logTerminal(
+            "[FAIL] Not quite — that answer is locked in and costs " + PENALTY + " points.",
+            "fail",
+            '<div class="log-note">Wrong answers used so far: ' + state.wrong + ". Try another one, or ask Bernard for a nudge.</div>"
+          );
+          renderQuizChallenge(challenge, currentIdx);
+        }
       }
 
       function openCertificate() {
@@ -565,6 +854,7 @@
             currentIdx: currentIdx,
             appliedPatches: appliedPatches,
             solved: Array.from(solvedSet),
+            quizProgress: quizProgress,
             completedOn: completedOn
           }));
         } catch (err) {
@@ -580,15 +870,21 @@
           currentIdx = data.currentIdx || 0;
           appliedPatches = data.appliedPatches || {};
           completedOn = data.completedOn || "";
+          quizProgress = data.quizProgress || {};
           (data.solved || []).forEach(function (idx) { solvedSet.add(idx); });
         } catch (err) {
           solvedSet = new Set();
           appliedPatches = {};
+          quizProgress = {};
         }
       }
 
-      document.getElementById("runTestsBtn").onclick = function () {
+      runTestsBtn.onclick = function () {
         var challenge = CHALLENGES[currentIdx];
+        if (challenge.type === "quiz") {
+          submitQuizAnswer();
+          return;
+        }
         var result;
         try {
           result = challenge.runTest(getWorkingLines(currentIdx));
@@ -597,17 +893,7 @@
           return;
         }
         if (result.pass) {
-          var firstClear = !solvedSet.has(currentIdx);
-          solvedSet.add(currentIdx);
-          if (solvedSet.size === CHALLENGES.length && !completedOn) {
-            completedOn = new Date().toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric"
-            });
-            celebrationOn = true;
-            seedSnow();
-          }
+          var firstClear = markSolved(currentIdx);
           refreshHud();
           renderLevelTabs();
           saveProgress();
@@ -627,6 +913,20 @@
 
       document.getElementById("hintBtn").onclick = function () {
         var challenge = CHALLENGES[currentIdx];
+        if (challenge.type === "quiz") {
+          var state = getQuizState(currentIdx);
+          if (state.q >= challenge.questions.length) {
+            logTerminal("Bernard: \"You already cleared this station. Nothing left to hint at!\"", "pass", "");
+            return;
+          }
+          var question = challenge.questions[state.q];
+          logTerminal(
+            "Bernard whispers a hint for question " + (state.q + 1) + ":",
+            "pass",
+            '<div class="log-hint">"' + escapeHtml(question.hint) + '"</div>'
+          );
+          return;
+        }
         logTerminal("Bernard inspects " + challenge.title + ":", "pass", '<div class="log-hint">"' + escapeHtml(challenge.hint) + '"</div>');
       };
 
@@ -648,6 +948,7 @@
         selectedLine = null;
         appliedPatches = {};
         solvedSet = new Set();
+        quizProgress = {};
         completedOn = "";
         celebrationOn = false;
         closeCertificate();
@@ -658,11 +959,23 @@
         logTerminal("Workshop reset. The bugs are back — fix them yourself.", "pass", "");
       };
 
+      function renderChallenge() {
+        var challenge = CHALLENGES[currentIdx];
+        challengeTitle.textContent = challenge.title;
+        challengeDiff.textContent = challenge.difficulty;
+        challengeBriefing.textContent = challenge.briefing;
+        if (challenge.type === "quiz") {
+          renderQuizChallenge(challenge, currentIdx);
+        } else {
+          renderCodeChallenge(challenge, currentIdx);
+          selectedLineLabel.textContent = "Select a line on the left to view patch candidates.";
+          patchOptions.innerHTML = "";
+        }
+      }
+
       function renderAll() {
         renderLevelTabs();
-        renderCode();
-        selectedLineLabel.textContent = "Select a line on the left to view patch candidates.";
-        patchOptions.innerHTML = "";
+        renderChallenge();
         refreshHud();
       }
 
